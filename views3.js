@@ -76,3 +76,87 @@ VIEWS.expenses = function () {
     }
     return html + '</section>';
 };
+
+
+/* ---------- وِرد: الورد اليومي (Arabic, inside Self) ---------- */
+
+var WIRD_PERIODS = [
+    { id: 'daily', label: 'يومي', every: 'كل يوم' },
+    { id: 'weekly', label: 'أسبوعي', every: 'كل أسبوع' },
+    { id: 'monthly', label: 'شهري', every: 'كل شهر' }
+];
+
+function wirdName() { return (S.settings && S.settings.wirdName) || 'وِرد'; }
+
+function wirdPeriodLabel(p) {
+    for (var i = 0; i < WIRD_PERIODS.length; i++) if (WIRD_PERIODS[i].id === p) return WIRD_PERIODS[i].label;
+    return 'يومي';
+}
+
+/* one key per period: the day, the week (from Monday) or the month */
+function wirdKey(period) {
+    var d = new Date();
+    if (period === 'weekly') {
+        var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        t.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+        return 'w' + iso(t);
+    }
+    if (period === 'monthly') return 'm' + d.getFullYear() + '-' + (d.getMonth() + 1);
+    return iso(d);
+}
+
+function wirdIsDone(x) { return !!(x && x.done && x.done[wirdKey(x.period || 'daily')]); }
+
+function seedWird() {
+    if (!Array.isArray(S.wird)) S.wird = [];
+    if (S.settings.wirdSeeded) return false;
+    if (!S.wird.length) {
+        S.wird = [
+            { id: uid('wird'), name: 'الصلاة', period: 'daily', done: {} },
+            { id: uid('wird'), name: 'الأذكار', period: 'daily', done: {} },
+            { id: uid('wird'), name: 'القرآن', period: 'daily', done: {} },
+            { id: uid('wird'), name: 'الصدقة', period: 'monthly', done: {} }
+        ];
+    }
+    S.settings.wirdSeeded = true;
+    return true;
+}
+
+VIEWS.wird = function () {
+    var items = Array.isArray(S.wird) ? S.wird : [];
+    var doneCount = items.filter(wirdIsDone).length;
+    var total = items.length;
+    var pct = total ? Math.round(doneCount * 100 / total) : 0;
+
+    var html = '<section class="sec wird" dir="rtl">' +
+        '<div class="sec-head"><div><h2>' + esc(wirdName()) + '</h2>' +
+        '<div class="sub">' + (total ? doneCount + ' من ' + total + ' تم' : 'متابعة الورد اليومي') + '</div></div>' +
+        '<div style="display:flex;gap:6px">' +
+        '<button class="btn small primary" data-act="wird-add">إضافة</button>' +
+        '<button class="btn small ghost" data-act="wird-rename" aria-label="تغيير الاسم">&#9998;</button>' +
+        '</div></div>' +
+        (total ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '');
+
+    if (!total) {
+        return html + '<div class="empty" style="margin-top:14px"><b>لا يوجد ورد بعد</b>' +
+            'أضف الصلاة أو الأذكار أو القرآن أو الصدقة، وحدد لكل بند إن كان يومي أو أسبوعي أو شهري.</div>' +
+            '<div style="margin-top:12px"><button class="btn primary block" data-act="wird-add">إضافة أول بند</button></div></section>';
+    }
+
+    WIRD_PERIODS.forEach(function (p) {
+        var list = items.filter(function (x) { return (x.period || 'daily') === p.id; });
+        if (!list.length) return;
+        html += '<div class="eyebrow" style="margin:18px 0 8px">' + esc(p.label) + ' &middot; ' + list.length + '</div>' +
+            '<div class="list">' + list.map(function (x) {
+                var done = wirdIsDone(x);
+                return '<div class="item wird-row">' +
+                    '<span class="tick ' + (done ? 'on' : '') + '" data-act="wird-toggle" data-id="' + x.id + '" role="button" aria-label="تم">&#10003;</span>' +
+                    '<span class="grow" data-act="wird-edit" data-id="' + x.id + '"><b>' + esc(x.name) + '</b>' +
+                    '<div class="sub">' + esc(p.every) + '</div></span>' +
+                    '<button class="btn small ghost" data-act="wird-edit" data-id="' + x.id + '">تعديل</button>' +
+                    '</div>';
+            }).join('') + '</div>';
+    });
+
+    return html + '</section>';
+};
