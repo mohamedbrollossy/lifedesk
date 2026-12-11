@@ -592,3 +592,7 @@ b, strong { font-weight: 600; }
     .cat-grid .sec { padding: 20px 0 8px; }
     .cat-grid .sec:first-child { padding-top: 24px; }
 }
+
+/* follow-up chase pill */
+.pill.chase { background: var(--teal-soft); color: #3c6d62; font-weight: 600; }
+.pill.chase:active { background: #dceae4; }
