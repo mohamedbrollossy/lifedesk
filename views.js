@@ -183,7 +183,7 @@ VIEWS.today = function () {
     var monthSpend = expenseSum(expensesInMonth(now.getFullYear(), now.getMonth()));
     var dt = debtTotals();
 
-    var html = '<section class="hero">' +
+    var html = '<div class="today-top"><section class="hero">' +
         '<div class="date">' + now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }) + '</div>' +
         '<h1>' + greet + ', ' + esc(name) + '.</h1>' +
         '<div class="line">' + (dueWork.length ? dueWork.length + ' work item' + (dueWork.length > 1 ? 's' : '') + ' due today' : 'Nothing due at work today') +
@@ -200,12 +200,12 @@ VIEWS.today = function () {
         ring(S.habits.length ? doneHabits / S.habits.length : 0, doneHabits + '/' + S.habits.length, 'Habits today') +
         ring(habitsWeekPct() / 100, habitsWeekPct() + '%', 'This week') +
         ring(bestStreak ? Math.min(1, bestStreak / 30) : 0, bestStreak + 'd', 'Best chain') +
-        '</div>';
+        '</div></div>';
 
     html += '<div class="grid" style="margin-top:16px">' +
         tile('goals', 'Goals', String(activeGoals.length), activeGoals.length ? 'in progress' : 'none yet') +
         tile('month', 'Month', String(eventsInMonth(now.getFullYear(), now.getMonth()).length), 'events this month') +
-        tile('dev', 'Development', String(devOpen.length), 'active') +
+        tile('dev', 'Self', String(devOpen.length), 'active') +
         tile('work', 'Work', String(workOpen().length), 'open tasks') +
         tile('money', 'Money', compact(base.total, S.settings.base), Object.keys(by).length + (Object.keys(by).length === 1 ? ' currency' : ' currencies')) +
         tile('expenses', 'Expenses', compact(monthSpend, S.settings.base), 'this month') +
@@ -213,7 +213,7 @@ VIEWS.today = function () {
         tile('habits', 'Habit chain', String(S.habits.length), bestStreak ? bestStreak + ' day best' : (S.habits.length ? 'no streak yet' : 'start one')) +
         '</div>';
 
-    html += '<section class="sec"><div class="sec-head"><div><h2>Reminders</h2>' +
+    html += '<div class="dash"><section class="sec"><div class="sec-head"><div><h2>Reminders</h2>' +
         '<div class="sub">' + (rems.length ? 'Next: ' + esc(dateTimeLabel(rems[0].at)) : 'Nothing scheduled') + '</div></div>' +
         '<button class="btn small" data-act="add" data-coll="reminders">Add reminder</button></div>';
     if (!rems.length) {
@@ -259,7 +259,7 @@ VIEWS.today = function () {
             return '<div class="cur-row"><span>' + esc(c) + '</span><span>' + money(by[c], c) + '</span></div>';
         }).join('') + '</div></div></section>';
 
-    html += '<div style="height:12px"></div>';
+    html += '</div><div style="height:12px"></div>';
     return html;
 };
 
