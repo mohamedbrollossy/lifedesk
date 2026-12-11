@@ -127,14 +127,20 @@ function render() {
 
     var subBar = document.getElementById('subtabs');
     if (subBar) {
+        var toolsRow = document.getElementById('subtabs-tools');
         if (g.subs.length > 1) {
             subBar.hidden = false;
             subBar.innerHTML = subOrder(g.id).map(function (x) {
                 return '<button class="subtab" role="tab" aria-selected="' + (subId === x.id) + '" data-act="sub" data-sub="' + x.id + '">' + x.label + '</button>';
-            }).join('') + '<button class="subtab reorder" data-act="reorder-subs" aria-label="Reorder these tabs">&#8645; Order</button>';
+            }).join('');
+            if (toolsRow) {
+                toolsRow.hidden = false;
+                toolsRow.innerHTML = '<button class="icon-btn order-btn" data-act="reorder-subs" aria-label="Order these tabs" title="Order these tabs">&#8645;</button>';
+            }
         } else {
             subBar.hidden = true;
             subBar.innerHTML = '';
+            if (toolsRow) { toolsRow.hidden = true; toolsRow.innerHTML = ''; }
         }
     }
 
