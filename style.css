@@ -266,8 +266,11 @@ a { color: var(--teal); }
 .subtabs::-webkit-scrollbar { display: none; }
 .subtab { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--hair); background: transparent; color: var(--ink-2); font-size: 12.5px; }
 .subtab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
-.subtabs-tools { padding: 0 12px 4px; display: flex; justify-content: flex-end; }
-.order-btn { width: 26px; height: 26px; font-size: 13px; color: var(--ink-3); opacity: .75; }
+.subtabs-tools { padding: 2px 16px 6px; display: flex; justify-content: flex-end; }
+.order-pill { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--hair); background: var(--page); color: var(--ink-2); font-size: 12.5px; font-weight: 500; }
+.order-pill:active { background: #fbfaf9; }
+.order-pill span { font-size: 13px; color: var(--ink-3); }
 
 /* month view */
 .monthnav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 14px; }
