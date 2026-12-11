@@ -413,7 +413,11 @@ function consumeAuthReturn(href) {
     return true;
 }
 
-window.__oauthReturn = function (href) { return consumeAuthReturn(href); };
+window.__oauthReturn = function (href) {
+    var ok = consumeAuthReturn(href);
+    if (ok && window.Android && Android.clearPendingAuth) { try { Android.clearPendingAuth(); } catch (e) { } }
+    return ok;
+};
 
 function doSignIn() {
     var v = authValues();
