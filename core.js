@@ -17,7 +17,8 @@ var GROUPS = [
         { id: 'months', label: 'Months' }
     ] },
     { id: 'growth', label: 'Self', subs: [
-        { id: 'dev', label: 'Development' }, { id: 'habits', label: 'Habits' }, { id: 'log', label: 'Log' }
+        { id: 'dev', label: 'Development' }, { id: 'habits', label: 'Habits' },
+        { id: 'wird', label: 'وِرد' }, { id: 'log', label: 'Log' }
     ] }
 ];
 var DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -38,12 +39,15 @@ function defaults() {
             syncMap: {},
             workTabs: null,
             workTab: 'Tasks',
+            todayCards: null,
+            wirdName: 'وِرد',
+            wirdSeeded: false,
             deleted: {}
         },
         goals: [], events: [], dev: [], work: [],
         accounts: [], investments: [], snapshots: [],
         habits: [], log: [], followups: [], reminders: [],
-        debts: [], expenses: [], sessions: [], income: [], workExtra: [],
+        debts: [], expenses: [], sessions: [], income: [], workExtra: [], wird: [],
         categories: null
     };
 }
