@@ -1,5 +1,5 @@
 'use strict';
-var CACHE = 'lifedesk-v4';
+var CACHE = 'lifedesk-v5';
 var FILES = ['index.html', 'style.css', 'core.js', 'views.js', 'views2.js', 'views3.js', 'sync.js', 'forms.js', 'cats.js', 'boot.js'];
 
 self.addEventListener('install', function (e) {
@@ -14,11 +14,12 @@ self.addEventListener('fetch', function (e) {
     var url = new URL(e.request.url);
     if (url.origin !== location.origin || e.request.method !== 'GET') return;
     if (e.request.mode === 'navigate') {
-        e.respondWith(caches.match('index.html').then(function (hit) {
-            return hit || fetch(e.request).then(function (res) {
-                if (res && res.ok) caches.open(CACHE).then(function (c) { c.put('index.html', res.clone()); });
-                return res;
-            });
+        /* always try the live copy first so a new version arrives, fall back to the saved one */
+        e.respondWith(fetch(e.request).then(function (res) {
+            if (res && res.ok) caches.open(CACHE).then(function (c) { c.put('index.html', res.clone()); });
+            return res;
+        }).catch(function () {
+            return caches.match('index.html');
         }));
         return;
     }
