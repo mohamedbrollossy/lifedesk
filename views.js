@@ -157,6 +157,14 @@ function render() {
         var left = active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
         tabs.scrollLeft = Math.max(0, left);
     }
+
+    /* the strip inside Work can overflow once there are five tabs: keep the open one in view */
+    var inner = document.querySelector('.subtabs.inner');
+    var innerActive = inner && inner.querySelector('[aria-selected="true"]');
+    if (innerActive) {
+        var l2 = innerActive.offsetLeft - (inner.clientWidth - innerActive.offsetWidth) / 2;
+        inner.scrollLeft = Math.max(0, l2);
+    }
 }
 
 var VIEWS = {};
