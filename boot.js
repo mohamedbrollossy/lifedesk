@@ -46,7 +46,7 @@ function openSettings() {
         '<div style="height:8px"></div><button class="btn block" data-act="copy-backup">Copy backup text</button>' +
         '<div style="height:8px"></div><button class="btn block" data-act="open-restore">Restore from backup</button>' +
         '<div class="eyebrow" style="margin:20px 0 8px">About</div>' +
-        '<div class="note-box">Life Desk 1.4.1 (build 16). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
+        '<div class="note-box">Life Desk 1.4.2 (build 17). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
         '</div>';
     sheet.hidden = false;
     setBackHandled(true);
@@ -415,6 +415,10 @@ function handleAction(el, ev) {
     } else if (act === 'toggle-reminder') {
         if (ev && ev.preventDefault) ev.preventDefault();
         toggleReminder(el.getAttribute('data-id'));
+    } else if (act === 'chase-followup') {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        chaseFollowup(el.getAttribute('data-id'));
     } else if (act === 'pick-day') {
         S.settings.calSel = el.getAttribute('data-date');
         var parts = S.settings.calSel.split('-');
