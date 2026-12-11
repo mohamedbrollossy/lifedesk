@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3f1">
+<title>Life Desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+    <header id="top">
+        <div class="brand">
+            <span class="mark" aria-hidden="true">L</span>
+            <div class="brand-text">
+                <div class="brand-name">Life Desk</div>
+                <div class="brand-sub" id="brand-sub">One page for everything</div>
+            </div>
+            <button class="icon-btn" data-act="open-settings" aria-label="Settings">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            </button>
+        </div>
+        <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+        <nav class="subtabs" id="subtabs" role="tablist" aria-label="Inside this section" hidden></nav>
+    </header>
+    <div id="syncbar" class="syncbar" hidden></div>
+    <main id="view"></main>
+</div>
+<div id="sheet" class="sheet" hidden></div>
+<div id="picker" class="picker" hidden></div>
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+<script src="core.js"></script>
+<script src="views.js"></script>
+<script src="views2.js"></script>
+<script src="views3.js"></script>
+<script src="sync.js"></script>
+<script src="forms.js"></script>
+<script src="cats.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>
