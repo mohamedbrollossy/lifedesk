@@ -187,7 +187,7 @@ VIEWS.today = function () {
         '<div class="date">' + now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }) + '</div>' +
         '<h1>' + greet + ', ' + esc(name) + '.</h1>' +
         '<div class="line">' + (dueWork.length ? dueWork.length + ' work item' + (dueWork.length > 1 ? 's' : '') + ' due today' : 'Nothing due at work today') +
-        ' &middot; ' + doneHabits + ' of ' + S.habits.length + ' habits done' +
+        ' &middot; ' + doneHabits + ' of ' + S.habits.length + ' habit' + (S.habits.length === 1 ? '' : 's') + ' done' +
         (dueDebts.length ? ' &middot; ' + dueDebts.length + ' debt' + (dueDebts.length > 1 ? 's' : '') + ' due' : '') +
         moneyLine(now) + '</div>' +
         '<div class="hero-stats">' +
@@ -210,7 +210,7 @@ VIEWS.today = function () {
         tile('money', 'Money', compact(base.total, S.settings.base), Object.keys(by).length + (Object.keys(by).length === 1 ? ' currency' : ' currencies')) +
         tile('expenses', 'Expenses', compact(monthSpend, S.settings.base), 'this month') +
         tile('debts', 'Debts', String(openDebts().length), dt.owe ? compact(dt.owe, S.settings.base) + ' owed' : 'all clear') +
-        tile('habits', 'Habit chain', String(S.habits.length), bestStreak ? bestStreak + ' day best' : 'start one') +
+        tile('habits', 'Habit chain', String(S.habits.length), bestStreak ? bestStreak + ' day best' : (S.habits.length ? 'no streak yet' : 'start one')) +
         '</div>';
 
     html += '<section class="sec"><div class="sec-head"><div><h2>Reminders</h2>' +
