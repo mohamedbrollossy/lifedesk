@@ -135,7 +135,8 @@ function render() {
             }).join('');
             if (toolsRow) {
                 toolsRow.hidden = false;
-                toolsRow.innerHTML = '<button class="icon-btn order-btn" data-act="reorder-subs" aria-label="Order these tabs" title="Order these tabs">&#8645;</button>';
+                toolsRow.innerHTML = '<button class="order-pill" data-act="reorder-subs" aria-label="Change the order of these tabs">' +
+                    '<span aria-hidden="true">&#8645;</span> Order</button>';
             }
         } else {
             subBar.hidden = true;
