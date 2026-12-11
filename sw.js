@@ -1,6 +1,6 @@
 'use strict';
-var CACHE = 'lifedesk-1796962901';
-var FILES = ['index.html', 'style.css', 'core.js', 'views.js', 'views2.js', 'views3.js', 'sync.js', 'forms.js', 'cats.js', 'boot.js'];
+var CACHE = 'lifedesk-1796963172';
+var FILES = ['index.html', 'style.css', 'core.js', 'views.js', 'views2.js', 'views3.js', 'sync.js', 'forms.js', 'cats.js', 'boot.js', 'inter-var.woff2'];
 
 self.addEventListener('install', function (e) {
     e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
