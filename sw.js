@@ -1,5 +1,5 @@
 'use strict';
-var CACHE = 'lifedesk-1796962814';
+var CACHE = 'lifedesk-1796962855';
 var FILES = ['index.html', 'style.css', 'core.js', 'views.js', 'views2.js', 'views3.js', 'sync.js', 'forms.js', 'cats.js', 'boot.js'];
 
 self.addEventListener('install', function (e) {
@@ -23,11 +23,11 @@ self.addEventListener('fetch', function (e) {
         }));
         return;
     }
-    e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
-        var net = fetch(e.request).then(function (res) {
-            if (res && res.ok) caches.open(CACHE).then(function (c) { c.put(e.request, res.clone()); });
-            return res;
-        }).catch(function () { return hit; });
-        return hit || net;
+    /* fresh copy when the network answers, the saved one when it does not */
+    e.respondWith(fetch(e.request).then(function (res) {
+        if (res && res.ok) caches.open(CACHE).then(function (c) { c.put(e.request, res.clone()); });
+        return res;
+    }).catch(function () {
+        return caches.match(e.request, { ignoreSearch: true });
     }));
 });
