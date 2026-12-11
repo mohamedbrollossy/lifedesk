@@ -293,3 +293,10 @@ a { color: var(--teal); }
 .pick-row.pick-new { color: var(--ink); font-weight: 600; border-top: 1px solid var(--hair); }
 .linklike { background: none; border: 0; padding: 4px; font-size: 13.5px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .linklike.muted { color: var(--ink-2); font-weight: 500; }
+
+/* strip inside a section, like the Work tabs */
+.subtabs.inner { padding: 0 0 8px; }
+.subtabs.inner .subtab { font-size: 12.5px; }
+.tabcount { color: var(--ink-3); font-size: 11px; margin-left: 2px; }
+.subtab[aria-selected="true"] .tabcount { color: #cdc6c8; }
+.work-tools { display: flex; justify-content: flex-end; margin: -2px 0 10px; }
