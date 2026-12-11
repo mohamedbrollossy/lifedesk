@@ -16,7 +16,7 @@ var GROUPS = [
         { id: 'income', label: 'Money in' }, { id: 'expenses', label: 'Expenses' },
         { id: 'months', label: 'Months' }
     ] },
-    { id: 'growth', label: 'Growth', subs: [
+    { id: 'growth', label: 'Self', subs: [
         { id: 'dev', label: 'Development' }, { id: 'habits', label: 'Habits' }, { id: 'log', label: 'Log' }
     ] }
 ];
