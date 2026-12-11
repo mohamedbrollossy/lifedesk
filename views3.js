@@ -83,7 +83,8 @@ VIEWS.expenses = function () {
 var WIRD_PERIODS = [
     { id: 'daily', label: 'يومي', every: 'كل يوم' },
     { id: 'weekly', label: 'أسبوعي', every: 'كل أسبوع' },
-    { id: 'monthly', label: 'شهري', every: 'كل شهر' }
+    { id: 'monthly', label: 'شهري', every: 'كل شهر' },
+    { id: 'yearly', label: 'سنوي', every: 'كل سنة' }
 ];
 
 function wirdName() { return (S.settings && S.settings.wirdName) || 'وِرد'; }
@@ -102,6 +103,7 @@ function wirdKey(period) {
         return 'w' + iso(t);
     }
     if (period === 'monthly') return 'm' + d.getFullYear() + '-' + (d.getMonth() + 1);
+    if (period === 'yearly') return 'y' + d.getFullYear();
     return iso(d);
 }
 
@@ -139,7 +141,7 @@ VIEWS.wird = function () {
 
     if (!total) {
         return html + '<div class="empty" style="margin-top:14px"><b>لا يوجد ورد بعد</b>' +
-            'أضف الصلاة أو الأذكار أو القرآن أو الصدقة، وحدد لكل بند إن كان يومي أو أسبوعي أو شهري.</div>' +
+            'أضف الصلاة أو الأذكار أو القرآن أو الصدقة، وحدد لكل بند إن كان يومي أو أسبوعي أو شهري أو سنوي.</div>' +
             '<div style="margin-top:12px"><button class="btn primary block" data-act="wird-add">إضافة أول بند</button></div></section>';
     }
 
