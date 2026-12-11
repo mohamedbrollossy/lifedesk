@@ -82,8 +82,83 @@ function saveLocal() {
 function saveState() {
     saveLocal();
     syncReminders();
+    if (typeof pushWidgets === 'function') pushWidgets();
     if (typeof queuePush === 'function') queuePush();
 }
+
+/* ---------- home-screen widgets ---------- */
+
+function widgetSnapshot() {
+    try {
+        var d = new Date();
+        var t = today();
+        var by = totals();
+        var base = toBase(by);
+        var rems = (typeof upcomingReminders === 'function') ? upcomingReminders(1) : [];
+        var items = (S.wird || []).map(function (x) {
+            return { id: x.id, name: x.name, period: x.period || 'daily', done: wirdIsDone(x) };
+        });
+        var done = items.filter(function (x) { return x.done; }).length;
+        return JSON.stringify({
+            v: 1,
+            date: d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }),
+            habitsDone: habitsDoneOn(t),
+            habitsTotal: S.habits.length,
+            openTasks: workOpen().length,
+            goals: S.goals.filter(function (g) { return g.status !== 'Done'; }).length,
+            money: compact(base.total),
+            moneyCur: S.settings.base,
+            next: rems.length ? rems[0].title : '',
+            nextAt: rems.length ? shortDate(iso(new Date(rems[0].at))) + ', ' +
+                new Date(rems[0].at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '',
+            events: eventsOn(t).length,
+            wirdName: wirdName(),
+            wirdDone: done,
+            wirdTotal: items.length,
+            wird: items
+        });
+    } catch (e) { return '{}'; }
+}
+
+function pushWidgets() {
+    try {
+        if (window.Android && Android.pushWidgetData) Android.pushWidgetData(widgetSnapshot());
+    } catch (e) { }
+}
+
+function applyWidgetAction(a) {
+    if (!a) return;
+    if (a.op === 'wird-set' && a.id) {
+        var x = (S.wird || []).filter(function (i) { return i.id === a.id; })[0];
+        if (!x) return;
+        if (!x.done) x.done = {};
+        var k = wirdKey(x.period || 'daily');
+        if (a.done) x.done[k] = 1; else delete x.done[k];
+    }
+}
+
+/* the app applies anything ticked on the home screen since it last ran */
+window.__checkWidgetActions = function () {
+    try {
+        if (!window.Android || !Android.takeWidgetActions) return;
+        var raw = Android.takeWidgetActions();
+        if (!raw || raw === '[]') return;
+        var list = JSON.parse(raw);
+        if (!list.length) return;
+        list.forEach(applyWidgetAction);
+        saveState();
+        render();
+    } catch (e) { }
+};
+
+/* a widget button opened the app on a specific add form */
+window.__quickAdd = function (coll) {
+    var subs = { work: 'work', reminders: 'reminders', expenses: 'expenses', events: 'month', income: 'income', goals: 'goals' };
+    if (typeof SCHEMA === 'undefined' || !SCHEMA[coll]) return false;
+    setView(subs[coll] || coll);
+    openForm(coll);
+    return true;
+};
 
 /* ---------- navigation ---------- */
 
