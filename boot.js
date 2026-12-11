@@ -110,6 +110,191 @@ function openWorkTabs() {
     if (inp) inp.focus({ preventScroll: true });
 }
 
+/* ---------- وِرد: the daily portion tab ---------- */
+
+var WIRD_EDIT = null;
+var WIRD_PERIOD = 'daily';
+
+function wirdFind(id) {
+    var hit = null;
+    (S.wird || []).forEach(function (x) { if (x.id === id) hit = x; });
+    return hit;
+}
+
+function openWirdForm(id) {
+    var rec = id ? wirdFind(id) : null;
+    WIRD_EDIT = rec ? rec.id : null;
+    WIRD_PERIOD = rec ? (rec.period || 'daily') : 'daily';
+    drawWirdForm(rec);
+}
+
+function drawWirdForm(rec, typedName) {
+    var sheet = document.getElementById('sheet');
+    var chips = WIRD_PERIODS.map(function (p) {
+        return '<button type="button" class="chipbtn' + (WIRD_PERIOD === p.id ? ' on' : '') + '" data-act="wird-period" data-p="' + p.id + '">' + p.label + '</button>';
+    }).join('');
+    sheet.innerHTML = '<div class="sheet-back" data-act="close-sheet"></div>' +
+        '<div class="sheet-panel wird" role="dialog" aria-modal="true" dir="rtl" aria-label="' + (rec ? 'تعديل بند' : 'إضافة بند') + '">' +
+        '<div class="sheet-grab"></div>' +
+        '<div class="sheet-head"><h2>' + (rec ? 'تعديل البند' : 'إضافة إلى الورد') + '</h2>' +
+        '<button class="icon-btn" data-act="close-sheet" aria-label="إغلاق">&#10005;</button></div>' +
+        '<div class="field"><label for="wird-name">الاسم</label>' +
+        '<input id="wird-name" type="text" placeholder="مثال: قراءة صفحة من القرآن" value="' + esc(typedName != null ? typedName : (rec ? rec.name : '')) + '"></div>' +
+        '<div class="field"><label>المدة</label><div class="chips nowrap">' + chips + '</div>' +
+        '<div class="small muted" style="margin-top:8px">اليومي يبدأ من جديد كل يوم، والأسبوعي كل أسبوع، والشهري كل شهر.</div></div>' +
+        '<div class="sheet-actions">' +
+        '<button class="btn primary" data-act="wird-save">حفظ</button>' +
+        (rec ? '<button class="btn danger" data-act="wird-del" data-id="' + rec.id + '">حذف</button>' : '') +
+        '</div></div>';
+    sheet.hidden = false;
+    setBackHandled(true);
+    var inp = document.getElementById('wird-name');
+    if (inp) inp.focus({ preventScroll: true });
+}
+
+function wirdSave() {
+    var inp = document.getElementById('wird-name');
+    var name = ((inp && inp.value) || '').trim();
+    if (!name) { toast('اكتب اسم البند'); return; }
+    if (!Array.isArray(S.wird)) S.wird = [];
+    var rec = WIRD_EDIT ? wirdFind(WIRD_EDIT) : null;
+    if (rec) {
+        rec.name = name;
+        rec.period = WIRD_PERIOD;
+    } else {
+        S.wird.push({ id: uid('wird'), name: name, period: WIRD_PERIOD, done: {} });
+    }
+    saveState();
+    closeSheet();
+    render();
+    toast(rec ? 'تم التعديل' : 'تمت الإضافة');
+}
+
+function wirdToggle(id) {
+    var x = wirdFind(id);
+    if (!x) return;
+    if (!x.done) x.done = {};
+    var k = wirdKey(x.period || 'daily');
+    if (x.done[k]) delete x.done[k]; else x.done[k] = 1;
+    saveState();
+    render();
+}
+
+function wirdDelete(id) {
+    S.wird = (S.wird || []).filter(function (x) { return x.id !== id; });
+    saveState();
+    closeSheet();
+    render();
+    toast('تم الحذف');
+}
+
+function openWirdRename() {
+    var sheet = document.getElementById('sheet');
+    sheet.innerHTML = '<div class="sheet-back" data-act="close-sheet"></div>' +
+        '<div class="sheet-panel wird" role="dialog" aria-modal="true" dir="rtl" aria-label="اسم التبويب">' +
+        '<div class="sheet-grab"></div>' +
+        '<div class="sheet-head"><h2>اسم التبويب</h2>' +
+        '<button class="icon-btn" data-act="close-sheet" aria-label="إغلاق">&#10005;</button></div>' +
+        '<div class="field"><label for="wird-tab-name">الاسم</label>' +
+        '<input id="wird-tab-name" type="text" value="' + esc(wirdName()) + '" placeholder="وِرد"></div>' +
+        '<div class="small muted">يظهر الاسم في شريط تبويبات Self.</div>' +
+        '<div class="sheet-actions"><button class="btn primary" data-act="wird-rename-save">حفظ</button>' +
+        '<button class="btn" data-act="close-sheet">إلغاء</button></div></div>';
+    sheet.hidden = false;
+    setBackHandled(true);
+    var inp = document.getElementById('wird-tab-name');
+    if (inp) { inp.focus({ preventScroll: true }); inp.select(); }
+}
+
+function wirdRenameSave() {
+    var inp = document.getElementById('wird-tab-name');
+    var name = ((inp && inp.value) || '').trim();
+    if (!name) { toast('اكتب الاسم'); return; }
+    S.settings.wirdName = name;
+    saveState();
+    closeSheet();
+    render();
+    toast('تم تغيير الاسم');
+}
+
+function openTodayCards() {
+    var cards = todayCards();
+    var sheet = document.getElementById('sheet');
+    var rows = cards.map(function (c, i) {
+        var m = cardMeta(c.id);
+        return '<div class="catrow"><div class="catrow-head">' +
+            '<span class="catname">' + esc(m.name) + '</span>' +
+            '<span class="chips nowrap">' +
+            '<button type="button" class="chipbtn' + (c.size === 's' ? ' on' : '') + '" data-act="tc-size" data-i="' + i + '" data-size="s">Small</button>' +
+            '<button type="button" class="chipbtn' + (c.size === 'w' ? ' on' : '') + '" data-act="tc-size" data-i="' + i + '" data-size="w">Wide</button>' +
+            '<button type="button" class="chipbtn' + (c.size === 'f' ? ' on' : '') + '" data-act="tc-size" data-i="' + i + '" data-size="f">Full</button>' +
+            '<button type="button" class="icon-btn" data-act="tc-up" data-i="' + i + '" aria-label="Move up">&#8593;</button>' +
+            '<button type="button" class="icon-btn" data-act="tc-down" data-i="' + i + '" aria-label="Move down">&#8595;</button>' +
+            '<button type="button" class="icon-btn" data-act="tc-del" data-i="' + i + '" aria-label="Remove card">&#10005;</button>' +
+            '</span></div></div>';
+    }).join('');
+    var left = TODAY_CARD_CATALOG.filter(function (m) {
+        return !cards.some(function (c) { return c.id === m.id; });
+    });
+    var addRows = left.length ? left.map(function (m) {
+        return '<div class="catrow"><div class="catrow-head"><span class="catname">' + esc(m.name) + '</span>' +
+            '<span class="chips nowrap"><button type="button" class="btn small" data-act="tc-add" data-id="' + m.id + '">Add</button></span></div></div>';
+    }).join('') : '<div class="small muted" style="padding:8px 0">Every card is already on Today.</div>';
+
+    sheet.innerHTML = '<div class="sheet-back" data-act="close-sheet"></div>' +
+        '<div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Today cards">' +
+        '<div class="sheet-grab"></div>' +
+        '<div class="sheet-head"><h2>Today cards</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">&#10005;</button></div>' +
+        '<div class="note-box" style="margin-bottom:12px">What shows on Today, in this order. On a laptop Small takes one column, Wide takes half the row, Full takes the whole row. Changes show up straight away.</div>' +
+        '<div class="eyebrow" style="margin:14px 0 6px">On Today</div>' +
+        (rows || '<div class="small muted" style="padding:8px 0">No cards yet. Add one below.</div>') +
+        '<div class="eyebrow" style="margin:18px 0 6px">Add a card</div>' + addRows +
+        '<div class="sheet-actions"><button class="btn primary" data-act="close-sheet">Done</button></div></div>';
+    sheet.hidden = false;
+    setBackHandled(true);
+}
+
+function todayCardSize(i, size) {
+    var l = todayCards();
+    if (!l[i]) return;
+    l[i].size = (size === 'w' || size === 'f') ? size : 's';
+    saveTodayCards(l);
+    render();
+    openTodayCards();
+}
+
+function todayCardMove(i, dir) {
+    var l = todayCards();
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= l.length) return;
+    var t = l[i]; l[i] = l[j]; l[j] = t;
+    saveTodayCards(l);
+    render();
+    openTodayCards();
+}
+
+function todayCardRemove(i) {
+    var l = todayCards();
+    if (!l[i]) return;
+    var name = (cardMeta(l[i].id) || {}).name || 'Card';
+    l.splice(i, 1);
+    saveTodayCards(l);
+    render();
+    openTodayCards();
+    toast(name + ' removed');
+}
+
+function todayCardAdd(id) {
+    var l = todayCards();
+    var m = cardMeta(id);
+    if (!m) return;
+    l.push({ id: id, size: m.size });
+    saveTodayCards(l);
+    render();
+    openTodayCards();
+    toast(m.name + ' added');
+}
+
 function workTabMove(i, dir) {
     var list = workTabs().slice();
     var j = i + dir;
@@ -197,7 +382,8 @@ function openSubOrder() {
         '<button class="icon-btn" data-act="close-sheet" aria-label="Close">&#10005;</button></div>' +
         '<div class="note-box" style="margin-bottom:12px">Move any tab up or down. The first one is what opens when you tap ' + esc(g.label) + '.</div>' +
         list.map(function (x, i) {
-            return '<div class="catrow"><div class="catrow-head"><span class="catname">' + (i + 1) + '. ' + esc(x.label) + '</span>' +
+            var lab = (x.id === 'wird' && typeof wirdName === 'function') ? wirdName() : x.label;
+            return '<div class="catrow"><div class="catrow-head"><span class="catname">' + (i + 1) + '. ' + esc(lab) + '</span>' +
                 '<span class="chips">' +
                 '<button type="button" class="icon-btn" data-act="sub-up" data-sub="' + x.id + '" aria-label="Move ' + esc(x.label) + ' up">&#8593;</button>' +
                 '<button type="button" class="icon-btn" data-act="sub-down" data-sub="' + x.id + '" aria-label="Move ' + esc(x.label) + ' down">&#8595;</button>' +
@@ -437,6 +623,36 @@ function handleAction(el, ev) {
         saveState();
         render();
         window.scrollTo(0, 0);
+    } else if (act === 'wird-add') {
+        openWirdForm(null);
+    } else if (act === 'wird-edit') {
+        openWirdForm(el.getAttribute('data-id'));
+    } else if (act === 'wird-toggle') {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        wirdToggle(el.getAttribute('data-id'));
+    } else if (act === 'wird-period') {
+        var typed = document.getElementById('wird-name');
+        typed = typed ? typed.value : '';
+        WIRD_PERIOD = el.getAttribute('data-p');
+        drawWirdForm(WIRD_EDIT ? wirdFind(WIRD_EDIT) : null, typed);
+    } else if (act === 'wird-save') {
+        wirdSave();
+    } else if (act === 'wird-del') {
+        wirdDelete(el.getAttribute('data-id'));
+    } else if (act === 'wird-rename') {
+        openWirdRename();
+    } else if (act === 'wird-rename-save') {
+        wirdRenameSave();
+    } else if (act === 'today-cards') {
+        openTodayCards();
+    } else if (act === 'tc-size') {
+        todayCardSize(+el.getAttribute('data-i'), el.getAttribute('data-size'));
+    } else if (act === 'tc-up' || act === 'tc-down') {
+        todayCardMove(+el.getAttribute('data-i'), act === 'tc-up' ? -1 : 1);
+    } else if (act === 'tc-del') {
+        todayCardRemove(+el.getAttribute('data-i'));
+    } else if (act === 'tc-add') {
+        todayCardAdd(el.getAttribute('data-id'));
     } else if (act === 'work-tabs-manage') {
         openWorkTabs();
     } else if (act === 'wt-up' || act === 'wt-down') {
@@ -585,6 +801,7 @@ window.onerror = function (message) {
 
 function boot() {
     try { migrateDevCats(); } catch (e) { }
+    try { if (seedWird()) saveState(); } catch (e) { }
     SYNC.session = loadSession();
     if (!SYNC.session && !SYNC.skipped) {
         var cameBack = false;
