@@ -284,3 +284,5 @@ a { color: var(--teal); }
 .drain-amt { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; margin: 2px 0 6px; }
 .mtable td, .mtable th { white-space: nowrap; font-size: 12.5px; }
 .pick-row.pick-new { color: var(--ink); font-weight: 600; border-top: 1px solid var(--hair); }
+.linklike { background: none; border: 0; padding: 4px; font-size: 13.5px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.linklike.muted { color: var(--ink-2); font-weight: 500; }
