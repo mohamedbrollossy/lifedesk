@@ -18,8 +18,7 @@ var GROUPS = [
     ] },
     { id: 'growth', label: 'Growth', subs: [
         { id: 'dev', label: 'Development' }, { id: 'habits', label: 'Habits' }, { id: 'log', label: 'Log' }
-    ] },
-    { id: 'emails', label: 'Emails', subs: [{ id: 'emails', label: 'Follow-ups' }] }
+    ] }
 ];
 var DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -37,12 +36,14 @@ function defaults() {
             subs: {},
             permAsked: false,
             syncMap: {},
+            workTabs: null,
+            workTab: 'Tasks',
             deleted: {}
         },
         goals: [], events: [], dev: [], work: [],
         accounts: [], investments: [], snapshots: [],
         habits: [], log: [], followups: [], reminders: [],
-        debts: [], expenses: [], sessions: [], income: [],
+        debts: [], expenses: [], sessions: [], income: [], workExtra: [],
         categories: null
     };
 }
@@ -117,6 +118,40 @@ function subOrder(groupId) {
     });
     g.subs.forEach(function (s) { if (out.indexOf(s) < 0) out.push(s); });
     return out;
+}
+
+/* the tabs inside Work: Tasks and Emails use their own records, the rest share one list */
+function workTabs() {
+    var saved = S.settings.workTabs;
+    if (saved && saved.length) return saved;
+    return [
+        { name: 'Tasks', coll: 'work' },
+        { name: 'Emails', coll: 'followups' },
+        { name: 'Meetings', coll: 'extra' },
+        { name: 'Calls', coll: 'extra' }
+    ];
+}
+function workTab() {
+    var want = S.settings.workTab || 'Tasks';
+    var list = workTabs();
+    for (var i = 0; i < list.length; i++) if (list[i].name === want) return list[i];
+    return list[0];
+}
+function workTabByName(name) {
+    var list = workTabs();
+    for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i];
+    return null;
+}
+function workRows(name) {
+    var t = workTabByName(name);
+    if (!t) return [];
+    if (t.coll === 'work') return S.work;
+    if (t.coll === 'followups') return S.followups;
+    return S.workExtra.filter(function (x) { return (x.tab || '') === name; });
+}
+function saveWorkTabs(list) {
+    S.settings.workTabs = list;
+    saveState();
 }
 
 function moveSubOrder(groupId, subId, dir) {
