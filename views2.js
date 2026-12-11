@@ -216,15 +216,15 @@ VIEWS.money = function () {
     var loose = unassignedNote(all);
 
     var html = '<section class="sec"><div class="sec-head"><div><h2>Money</h2><div class="sub">' +
-        'What is in the accounts, what came in and what went out &middot; totals in ' + esc(S.settings.base) + '</div></div></div>';
+        'All in ' + esc(S.settings.base) + '</div></div></div>';
 
     html += '<div class="money-total"><div class="big">' + money(base.total, S.settings.base) + ' <span>in the accounts</span></div>' +
         '<div class="cur-rows">' + (cur.length ? cur.map(function (c) {
             return '<div class="cur-row"><span>' + esc(c) + '</span><span>' + money(by[c], c) + '</span></div>';
         }).join('') : '<div class="cur-row"><span>No accounts yet</span><span></span></div>') + '</div>' +
-        (base.missing.length ? '<div class="small muted" style="margin-top:8px">No rate set for ' + base.missing.map(esc).join(', ') + '. Add one in Settings so it counts in the total.</div>' : '') +
-        (loose ? '<div class="small muted" style="margin-top:8px">Not in these balances: ' + esc(loose.text) + ' with no account chosen. The month totals below still include ' + (loose.plural ? 'them' : 'it') + '.</div>' : '') +
-        '<div class="eyebrow" style="margin:14px 0 8px">Money in minus money out, month by month</div>' +
+        (base.missing.length ? '<div class="small muted" style="margin-top:8px">No rate for ' + base.missing.map(esc).join(', ') + ' yet. Add one in Settings.</div>' : '') +
+        (loose ? '<div class="small muted" style="margin-top:8px">' + esc(loose.text) + ' with no account, so not in these balances. Still counted in this month below.</div>' : '') +
+        '<div class="eyebrow" style="margin:14px 0 8px">Month by month</div>' +
         (series.some(function (x) { return num(x.value); })
             ? cols(series, { fmt: function (v) { return num(v) ? compact(v, S.settings.base) : '-'; } })
             : chartEmpty({ empty: 'Record money in or an expense and this fills in on its own.' })) +
@@ -232,10 +232,10 @@ VIEWS.money = function () {
 
     html += stats([['Came in', compact(inBase.total, S.settings.base)],
         ['Went out', compact(outBase.total, S.settings.base)],
-        ['Kept', (net > 0 ? '+' : '') + compact(net, S.settings.base)]]);
+        ['Left', (net > 0 ? '+' : '') + compact(net, S.settings.base)]]);
 
     html += '<div class="grid" style="margin-top:16px;padding:0">' +
-        tile('months', 'Months', (net > 0 ? '+' : '') + compact(net, S.settings.base), 'this month, net') +
+        tile('months', 'Months', (net > 0 ? '+' : '') + compact(net, S.settings.base), 'left this month') +
         tile('accounts', 'Accounts', String(S.accounts.length), compact(base.total, S.settings.base)) +
         tile('investments', 'Investments', String(S.investments.length), 'holdings') +
         tile('debts', 'Debts', String(openDebts().length), 'open') +
