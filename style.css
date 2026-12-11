@@ -596,3 +596,58 @@ b, strong { font-weight: 600; }
 /* follow-up chase pill */
 .pill.chase { background: var(--teal-soft); color: #3c6d62; font-weight: 600; }
 .pill.chase:active { background: #dceae4; }
+
+/* ---------- Today: cards he controls ---------- */
+.today-tools { display: flex; justify-content: flex-end; padding: 10px 16px 0; }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px 16px 0; align-items: start; }
+.card-slot { min-width: 0; }
+.card-slot.s { grid-column: span 1; }
+.card-slot.w { grid-column: 1 / -1; }
+.card-slot > .tile { height: 100%; }
+.ccard { background: var(--page); border: 1px solid var(--hair); border-radius: var(--radius); padding: 16px 14px 12px; }
+.ccard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.ccard-head h2 { font-size: 15px; letter-spacing: -0.01em; }
+.ccard-head .sub { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; }
+.ccard .list { border: 0; }
+.ccard .list .item { padding-left: 0; padding-right: 0; }
+.ccard .money-total { border: 0; padding: 0; }
+.ccard .cal { border: 0; padding: 0; }
+.ccard .empty { padding: 18px 10px; }
+.chipbtn { font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--hair); background: var(--page); color: var(--ink-2); }
+.chipbtn.on { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+
+@media (min-width: 900px) {
+    .today-tools { padding: 14px 28px 0; }
+    .cards { grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 14px 28px 0; }
+    .card-slot.w { grid-column: span 2; }
+    .card-slot.s { grid-column: span 1; }
+    .today-top.solo { grid-template-columns: 1fr; }
+    .ccard { padding: 18px 18px 14px; }
+    .ccard-head h2 { font-size: 16px; }
+}
+
+/* card manager rows: keep the controls on one line */
+.chips.nowrap { flex-wrap: nowrap; margin-top: 0; gap: 4px; }
+.chips.nowrap .chipbtn { padding: 3px 8px; font-size: 10.5px; }
+.chips.nowrap .icon-btn { width: 30px; height: 30px; border-radius: 9px; font-size: 14px; }
+.chips.nowrap .btn.small { min-height: 30px; padding: 0 10px; font-size: 12px; }
+
+.card-slot.f { grid-column: 1 / -1; }
+.chips.nowrap .chipbtn { padding: 3px 7px; }
+
+/* ---------- وِرد tab: Arabic, inside Self ---------- */
+.wird { font-family: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, system-ui, sans-serif; }
+.wird .sec-head h2 { font-size: 23px; letter-spacing: 0; }
+.wird .sec-head .sub { font-size: 12.5px; }
+.wird .eyebrow { letter-spacing: 0; font-size: 12px; }
+.wird .list .item { align-items: center; }
+.wird .wird-row b { font-size: 16px; font-weight: 600; }
+.wird .wird-row .sub { font-size: 11.5px; }
+.wird .tick { cursor: pointer; }
+.wird .btn.ghost { color: var(--ink-3); font-weight: 500; }
+.wird.sheet-panel .field label { text-align: right; }
+.wird .chips.nowrap { justify-content: flex-start; }
+
+.wird .list .item { text-align: right; }
+.wird .list .item .grow { text-align: right; }
+.wird .list .item b, .wird .list .item .sub { text-align: right; }
