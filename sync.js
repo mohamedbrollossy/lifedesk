@@ -12,8 +12,8 @@ var SYNC = {
 };
 
 var SYNC_SECTIONS = ['goals', 'events', 'dev', 'work', 'accounts', 'investments', 'snapshots',
-    'habits', 'log', 'followups', 'reminders', 'debts', 'expenses', 'sessions'];
-var SETTINGS_KEYS = ['name', 'base', 'rates', 'subOrder'];
+    'habits', 'log', 'followups', 'reminders', 'debts', 'expenses', 'sessions', 'workExtra'];
+var SETTINGS_KEYS = ['name', 'base', 'rates', 'subOrder', 'workTabs'];
 
 /* ---------- session storage ---------- */
 
