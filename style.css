@@ -472,3 +472,35 @@ b, strong { font-weight: 600; }
     .grid, .rings { padding: 0 24px; }
     .hero { margin: 24px 24px 0; }
 }
+
+/* card treatment, take two: quiet surfaces, no shadow bleed */
+:root {
+    --shadow: 0 1px 1px rgba(27, 25, 23, 0.03), 0 1px 2px rgba(27, 25, 23, 0.04);
+}
+.hero {
+    box-shadow: 0 8px 20px -14px rgba(27, 25, 23, 0.55);
+    margin-bottom: 0;
+}
+.rings { margin-top: 18px; }
+.ringcard {
+    box-shadow: none;
+    border-color: var(--hair);
+    background: var(--page);
+    padding: 16px 6px 14px;
+}
+.ringbg { stroke: #f2eeea; }
+.ringcard b { font-size: 15px; }
+.tile, .card, .panel, .money-total, .cal, .list { box-shadow: none; }
+.tile { border-color: var(--hair); background: var(--page); }
+.tile:active, .card:active { background: #faf8f6; }
+.grid { margin-top: 12px; }
+.sec .grid { margin-top: 0; }
+.hero + .rings { margin-top: 18px; }
+
+/* ring cards, tightened */
+.ringcard { padding: 14px 6px 12px; }
+.ringcard svg { width: 50px; height: 50px; }
+.ringcard b { margin-top: 7px; }
+.ringbg { stroke: #f3efeb; }
+.ringfg { stroke-width: 5.5; }
+.ringbg { stroke-width: 5.5; }
