@@ -54,6 +54,7 @@ VIEWS.dev = function () {
             '<div style="height:12px"></div><button class="btn primary block" data-act="edit-cats" data-scope="dev">Add a category</button></section>';
     }
 
+    html += '<div class="cat-grid">';
     cats.forEach(function (cat) {
         var name = cat.name;
         var items = devOfCat(name);
@@ -109,6 +110,7 @@ VIEWS.dev = function () {
                 : chartEmpty({ empty: 'No time logged in ' + name + ' yet. Use Add time and this chart fills in.' })) +
             '</section>';
     });
+    html += '</div>';
 
     /* anything filed under a category that is no longer in the list still shows here,
        so the count on Today and what he finds when he taps through always agree */
