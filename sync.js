@@ -133,7 +133,17 @@ function signUp(email, password) {
 
 function signOut() {
     var s = SYNC.session;
-    var done = function () { dropSession(); renderAuth(); };
+    var done = function () {
+        dropSession();
+        SYNC.skipped = false;
+        try { if (typeof closeSheet === 'function') closeSheet(); } catch (e) { }
+        try { if (typeof closePicker === 'function') closePicker(); } catch (e) { }
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+        if (window.Android && Android.setBackHandled) { try { Android.setBackHandled(false); } catch (e) { } }
+        renderAuth();
+        window.scrollTo(0, 0);
+        toast('Signed out');
+    };
     if (!s) { done(); return; }
     api('POST', '/auth/v1/logout', {}, { token: s.access_token }).then(done, done);
 }
@@ -288,32 +298,50 @@ function paintSyncBar() {
 
 /* ---------- sign-in screen ---------- */
 
+var AUTH_MODE = 'in';   /* 'in' or 'up' */
+
+function setAuthMode(m) { AUTH_MODE = m; renderAuth(); }
+
 function renderAuth() {
     SYNC.status = 'signed-out';
     document.getElementById('tabs').innerHTML = '';
     var host = document.getElementById('view');
+    var isUp = AUTH_MODE === 'up';
+    var title = isUp ? 'Create your account.' : 'Sign in.';
+    var sub = isUp
+        ? 'Pick an email and a password. Your records live in this account and open on every device you sign in to.'
+        : 'Your records are in your account. Sign in to open them on this device.';
     host.innerHTML = '<section class="sec">' +
         '<div class="hero" style="margin:0 0 16px">' +
         '<div class="date">Life Desk</div>' +
-        '<h1>Your desk, in your account.</h1>' +
-        '<div class="line">Sign in so your data lives in your account and opens on any device.</div>' +
+        '<h1>' + esc(title) + '</h1>' +
+        '<div class="line">' + esc(sub) + '</div>' +
         '</div>' +
         '<div class="panel">' +
         '<div class="field"><label for="auth-email">Email</label>' +
         '<input id="auth-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></div>' +
         '<div class="field"><label for="auth-pass">Password</label>' +
-        '<input id="auth-pass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>' +
+        '<input id="auth-pass" type="password" autocomplete="' + (isUp ? 'new-password' : 'current-password') + '" placeholder="At least 6 characters"></div>' +
+        (isUp ? '<div class="field"><label for="auth-pass2">Password again</label>' +
+            '<input id="auth-pass2" type="password" autocomplete="new-password" placeholder="Type it once more"></div>' : '') +
         '<div id="auth-err" class="err" hidden></div>' +
         '<div style="height:6px"></div>' +
-        '<button class="btn primary block" data-act="auth-in">Sign in</button>' +
-        '<div style="height:8px"></div>' +
-        '<button class="btn block" data-act="auth-up">Create account</button>' +
+        '<button class="btn primary block" data-act="auth-submit">' + (isUp ? 'Create account' : 'Sign in') + '</button>' +
+        '<div style="height:10px"></div>' +
+        '<button class="btn block" data-act="auth-google">' +
+        '<span style="display:inline-flex;align-items:center;gap:8px;justify-content:center">' +
+        '<svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2 5-4.3 6.6v5.5h7c4.1-3.8 6.6-9.4 6.6-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7-5.5c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.4-9.2H4.3v5.7C7.9 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.6 28c-.5-1.3-.7-2.6-.7-4s.3-2.8.7-4v-5.7H4.3C2.8 17.1 2 20.4 2 24s.8 6.9 2.3 9.7l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.2-6.2C34.9 4.4 29.9 2 24 2 15.4 2 7.9 6.9 4.3 14.3l7.3 5.7c1.7-5.3 6.6-9.2 12.4-9.2z"/></svg>' +
+        'Continue with Google</span></button>' +
         '</div>' +
-        '<div class="note-box" style="margin-top:14px">First time here? Use Create account with your own email. ' +
-        'What is on this device now will be moved into the account the first time you sign in.</div>' +
-        '<div style="height:12px"></div>' +
-        '<button class="btn ghost block" data-act="auth-skip">Use without an account</button>' +
-        '<div class="small muted center" style="margin-top:6px">Without an account everything stays on this phone only.</div>' +
+        '<div class="center" style="margin-top:14px">' +
+        (isUp
+            ? '<button class="linklike" data-act="auth-mode" data-mode="in">Already have an account? Sign in</button>'
+            : '<button class="linklike" data-act="auth-mode" data-mode="up">New here? Create an account</button>') +
+        '</div>' +
+        '<div class="center" style="margin-top:10px">' +
+        '<button class="linklike muted" data-act="auth-skip">Use without an account</button>' +
+        '<div class="small muted" style="margin-top:4px">Everything stays on this device only, and does not follow you to another one.</div>' +
+        '</div>' +
         '</section>';
     paintSyncBar();
 }
@@ -328,14 +356,70 @@ function authError(msg) {
 function authValues() {
     var e = document.getElementById('auth-email');
     var p = document.getElementById('auth-pass');
-    return { email: (e && e.value || '').trim(), password: (p && p.value || '') };
+    var p2 = document.getElementById('auth-pass2');
+    return {
+        email: (e && e.value || '').trim(),
+        password: (p && p.value || ''),
+        confirm: p2 ? (p2.value || '') : null
+    };
 }
+
+function authSubmit() {
+    if (AUTH_MODE === 'up') doSignUp(); else doSignIn();
+}
+
+/* Sign in with Google, through this app's own Supabase project. */
+function googleRedirectTo() {
+    if (location.protocol.indexOf('http') === 0) return location.origin + location.pathname;
+    return 'com.brollossy.lifedesk://auth';
+}
+
+function signInWithGoogle() {
+    var url = SYNC.url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(googleRedirectTo());
+    authError('');
+    var btn = document.querySelector('[data-act="auth-google"]');
+    if (btn) { btn.disabled = true; }
+    if (window.Android && Android.openUrl) { Android.openUrl(url); if (btn) btn.disabled = false; return; }
+    window.location.href = url;
+}
+
+/* Coming back from Google: the tokens arrive in the URL fragment. */
+function consumeAuthReturn(href) {
+    var raw = String(href || '');
+    var hashAt = raw.indexOf('#');
+    if (hashAt < 0) return false;
+    var frag = raw.slice(hashAt + 1);
+    if (frag.indexOf('access_token=') < 0) return false;
+    var parts = {};
+    frag.split('&').forEach(function (kv) {
+        var i = kv.indexOf('=');
+        if (i > 0) parts[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+    });
+    if (!parts.access_token) return false;
+    var sess = {
+        access_token: parts.access_token,
+        refresh_token: parts.refresh_token || '',
+        expires_at: Math.floor(Date.now() / 1000) + (parseInt(parts.expires_in, 10) || 3600),
+        email: '',
+        user_id: ''
+    };
+    saveSession(sess);
+    SYNC.skipped = false;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+    /* the tokens do not carry the address, so ask the account who this is */
+    api('GET', '/auth/v1/user', null, { token: sess.access_token }).then(function (u) {
+        if (u && u.email) { sess.email = u.email; sess.user_id = u.id || ''; saveSession(sess); }
+    }).catch(function () { }).then(function () { afterSignIn(); });
+    return true;
+}
+
+window.__oauthReturn = function (href) { return consumeAuthReturn(href); };
 
 function doSignIn() {
     var v = authValues();
     if (!v.email || !v.password) { authError('Enter your email and password.'); return; }
     authError('');
-    var btn = document.querySelector('[data-act="auth-in"]');
+    var btn = document.querySelector('[data-act="auth-submit"]');
     if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
     signIn(v.email, v.password).then(function () {
         SYNC.skipped = false;
@@ -350,8 +434,14 @@ function doSignUp() {
     var v = authValues();
     if (!v.email || !v.password) { authError('Enter an email and a password first.'); return; }
     if (v.password.length < 6) { authError('Use a password of at least 6 characters.'); return; }
+    if (v.confirm !== null && v.confirm !== v.password) {
+        authError('The two passwords do not match. Type the same one in both boxes.');
+        var p2 = document.getElementById('auth-pass2');
+        if (p2) { p2.value = ''; p2.focus(); }
+        return;
+    }
     authError('');
-    var btn = document.querySelector('[data-act="auth-up"]');
+    var btn = document.querySelector('[data-act="auth-submit"]');
     if (btn) { btn.disabled = true; btn.textContent = 'Creating...'; }
     signUp(v.email, v.password).then(function () {
         SYNC.skipped = false;
