@@ -1,0 +1,425 @@
+'use strict';
+
+/* ---------- settings ---------- */
+
+function openSettings() {
+    var s = S.settings;
+    var rateRows = CURRENCIES.filter(function (c) { return c !== s.base; }).map(function (c) {
+        return '<div class="field"><label for="rate-' + c + '">1 ' + c + ' in ' + esc(s.base) + '</label>' +
+            '<input id="rate-' + c + '" name="rate-' + c + '" type="number" inputmode="decimal" step="any" value="' + esc(s.rates[c] == null ? '' : s.rates[c]) + '" placeholder="0"></div>';
+    }).join('');
+    var sheet = document.getElementById('sheet');
+    sheet.innerHTML = '<div class="sheet-back" data-act="close-sheet"></div>' +
+        '<div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Settings">' +
+        '<div class="sheet-grab"></div>' +
+        '<div class="sheet-head"><h2>Settings</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">&#10005;</button></div>' +
+        '<form id="settings-form" novalidate>' +
+        '<div class="field"><label for="s-name">Your name</label><input id="s-name" name="name" type="text" value="' + esc(s.name) + '"></div>' +
+        (function () {
+            FIELD_LABELS['base'] = 'Base currency';
+            return pickControl('base', s.base, CURRENCIES, '<label for="s-base">Base currency</label>', 's-base');
+        })() +
+        '<div class="eyebrow" style="margin:16px 0 8px">Exchange rates you set</div>' +
+        '<div class="note-box" style="margin-bottom:12px">Used only to add different currencies into one total. These are your own numbers, not live rates.</div>' +
+        rateRows +
+        '<div class="sheet-actions"><button type="submit" class="btn primary">Save</button></div></form>' +
+        '<div class="eyebrow" style="margin:20px 0 8px">Your own categories</div>' +
+        '<div class="note-box" style="margin-bottom:10px">The names you pick from in forms. Rename them, remove them, add your own.</div>' +
+        '<button class="btn block" data-act="edit-cats" data-scope="dev">Development categories</button>' +
+        '<div style="height:8px"></div><button class="btn block" data-act="edit-cats" data-scope="incomeSource">Where money comes from</button>' +
+        '<div style="height:8px"></div><button class="btn block" data-act="edit-cats" data-scope="accountType">Kinds of account</button>' +
+        '<div style="height:8px"></div><button class="btn block" data-act="edit-cats" data-scope="investKind">Kinds of holding</button>' +
+        '<div style="height:8px"></div><button class="btn block" data-act="edit-cats" data-scope="goalArea">Goal areas</button>' +
+        '<div style="height:8px"></div><button class="btn block" data-act="edit-cats" data-scope="eventKind">Kinds of event</button>' +
+        '<div class="eyebrow" style="margin:20px 0 8px">Account</div>' +
+        (SYNC.session
+            ? '<div class="note-box" style="margin-bottom:10px">Signed in as ' + esc(SYNC.session.email || 'your account') +
+              '. Your data is saved in your account and on this device.</div>' +
+              '<button class="btn block" data-act="sync-now">Sync now</button>' +
+              '<div style="height:8px"></div><button class="btn block" data-act="sign-out">Sign out</button>'
+            : '<div class="note-box" style="margin-bottom:10px">Not signed in. Everything stays on this device only.</div>' +
+              '<button class="btn block" data-act="sign-in-screen">Sign in to sync</button>') +
+        (window.Android ? '<div class="eyebrow" style="margin:20px 0 8px">Notifications</div>' +
+        '<button class="btn block" data-act="perm">Allow reminders on this phone</button>' : '') +
+        '<div class="eyebrow" style="margin:20px 0 8px">Backup</div>' +
+        '<button class="btn block" data-act="save-file">Save a backup file</button>' +
+        '<div style="height:8px"></div><button class="btn block" data-act="copy-backup">Copy backup text</button>' +
+        '<div style="height:8px"></div><button class="btn block" data-act="open-restore">Restore from backup</button>' +
+        '<div class="eyebrow" style="margin:20px 0 8px">About</div>' +
+        '<div class="note-box">Life Desk 1.2.1 (build 5). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
+        '</div>';
+    sheet.hidden = false;
+    setBackHandled(true);
+}
+
+function saveSettings(ev) {
+    ev.preventDefault();
+    var f = document.getElementById('settings-form');
+    var name = f.querySelector('[name="name"]').value.trim();
+    var base = f.querySelector('[name="base"]').value;
+    S.settings.name = name || 'there';
+    S.settings.base = base;
+    CURRENCIES.forEach(function (c) {
+        if (c === base) return;
+        var el = f.querySelector('[name="rate-' + c + '"]');
+        if (el) S.settings.rates[c] = el.value === '' ? null : num(el.value);
+    });
+    saveState();
+    closeSheet();
+    render();
+    toast('Settings saved');
+}
+
+/* ---------- backup sheets ---------- */
+
+function openRestore() {
+    var sheet = document.getElementById('sheet');
+    sheet.innerHTML = '<div class="sheet-back" data-act="close-sheet"></div>' +
+        '<div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Restore">' +
+        '<div class="sheet-grab"></div>' +
+        '<div class="sheet-head"><h2>Restore from backup</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">&#10005;</button></div>' +
+        '<div class="note-box" style="margin-bottom:12px">Choose the backup file you saved, or paste its text. This replaces everything in the app now.</div>' +
+        '<button class="btn block" data-act="pick-file">Choose a backup file</button>' +
+        '<div class="field" style="margin-top:12px"><textarea id="restore-text" placeholder="Or paste the backup text here"></textarea></div>' +
+        '<div class="sheet-actions"><button class="btn primary" data-act="do-restore">Restore</button></div></div>';
+    sheet.hidden = false;
+    setBackHandled(true);
+}
+
+function doRestore() {
+    var ta = document.getElementById('restore-text');
+    var err = restoreJson(ta.value || '');
+    if (err) { toast(err); return; }
+    closeSheet();
+    render();
+    toast('Backup restored');
+}
+
+function copyBackup() {
+    var json = backupJson();
+    if (window.Android && Android.copyToClipboard) {
+        try { Android.copyToClipboard(json); toast('Backup copied to the clipboard'); return; } catch (e) { }
+    }
+    var ta = document.createElement('textarea');
+    ta.value = json;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('Backup copied'); } catch (e) { toast('Copy failed, use Save a backup file'); }
+    document.body.removeChild(ta);
+}
+
+function saveBackupFile() {
+    var json = backupJson();
+    var name = 'lifedesk-backup-' + today() + '.json';
+    if (window.Android && Android.saveBackup) {
+        try { Android.saveBackup(json, name); return; } catch (e) { }
+    }
+    try {
+        var blob = new Blob([json], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            URL.revokeObjectURL(url);
+        }, 1500);
+        toast('Backup downloaded');
+    } catch (e) {
+        toast('Could not save the backup here');
+    }
+}
+
+function webPickBackup() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json,text/plain';
+    input.onchange = function () {
+        var f = input.files && input.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () { window.__importBackup(String(reader.result || '')); };
+        reader.readAsText(f);
+    };
+    input.click();
+}
+
+window.__backupSaved = function (path) { toast('Saved to ' + path); };
+window.__backupFailed = function (why) { toast('Could not save: ' + why); };
+window.__importBackup = function (text) {
+    var err = restoreJson(String(text || ''));
+    if (err) { toast(err); return; }
+    render();
+    toast('Backup restored');
+};
+
+/* ---------- record actions ---------- */
+
+function deleteRecord(btn) {
+    if (!sheetId || !sheetColl) return;
+    if (btn.getAttribute('data-armed') !== '1') {
+        btn.setAttribute('data-armed', '1');
+        btn.textContent = 'Tap again to delete';
+        return;
+    }
+    var a = S[sheetColl];
+    for (var i = 0; i < a.length; i++) if (a[i].id === sheetId) {
+        a.splice(i, 1);
+        if (!S.settings.deleted) S.settings.deleted = {};
+        S.settings.deleted[sheetColl + '/' + sheetId] = 1;
+        break;
+    }
+    saveState();
+    closeSheet();
+    render();
+    toast('Deleted');
+}
+
+function toggleHabit(id, day) {
+    var h = findRecord('habits', id);
+    if (!h) return;
+    if (!h.days) h.days = {};
+    if (h.days[day]) delete h.days[day]; else h.days[day] = 1;
+    saveState();
+    render();
+}
+
+function toggleDebt(id) {
+    var d = findRecord('debts', id);
+    if (!d) return;
+    d.settled = !d.settled;
+    saveState();
+    render();
+    toast(d.settled ? 'Marked settled' : 'Marked open');
+}
+
+function toggleReminder(id) {
+    var r = findRecord('reminders', id);
+    if (!r) return;
+    r.done = !r.done;
+    saveState();
+    render();
+    if (r.done) toast('Marked done');
+}
+
+function recordSnapshotUnused() {
+    var base = toBase(totals());
+    var now = new Date();
+    var key = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var existing = null;
+    S.snapshots.forEach(function (s) { if (s.month === key) existing = s; });
+    if (existing) { existing.total = Math.round(base.total); }
+    else S.snapshots.push({ id: uid('snap'), month: key, total: Math.round(base.total) });
+    S.snapshots.sort(function (a, b) { return String(a.month).localeCompare(String(b.month)); });
+    saveState();
+    render();
+    toast('Recorded ' + MONTHS[now.getMonth()] + ' at ' + money(base.total, S.settings.base));
+}
+
+/* ---------- events ---------- */
+
+function closestAction(node) {
+    while (node && node !== document) {
+        if (node.getAttribute && node.getAttribute('data-act')) return node;
+        node = node.parentNode;
+    }
+    return null;
+}
+
+function handleAction(el, ev) {
+    var act = el.getAttribute('data-act');
+    if (act === 'tab') {
+        setView(el.getAttribute('data-tab'));
+    } else if (act === 'group') {
+        var gid = el.getAttribute('data-group');
+        S.settings.tab = gid;
+        saveState();
+        render();
+        window.scrollTo(0, 0);
+    } else if (act === 'sub') {
+        setView(el.getAttribute('data-sub'));
+    } else if (act === 'money-month') {
+        var step = +el.getAttribute('data-step');
+        var parts = String(S.settings.moneyMonth || monthKey(new Date())).split('-');
+        var d = new Date(+parts[0], (+parts[1] - 1) + step, 1);
+        S.settings.moneyMonth = monthKey(d);
+        saveState();
+        render();
+    } else if (act === 'sub-new') {
+        addSubPrompt();
+    } else if (act === 'sub-save') {
+        saveSub();
+    } else if (act === 'add') {
+        var pre = el.getAttribute('data-preset'), preset = {};
+        if (pre) pre.split(',').forEach(function (pair) {
+            var bits = pair.split('=');
+            if (bits.length === 2) {
+                var val = bits[1];
+                try { val = decodeURIComponent(val); } catch (e) { }
+                preset[bits[0]] = val;
+            }
+        });
+        openForm(el.getAttribute('data-coll'), null, preset);
+    } else if (act === 'edit') {
+        openForm(el.getAttribute('data-coll'), el.getAttribute('data-id'));
+    } else if (act === 'close-sheet') {
+        closeSheet();
+    } else if (act === 'del-record') {
+        deleteRecord(el);
+    } else if (act === 'toggle-habit') {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        toggleHabit(el.getAttribute('data-id'), el.getAttribute('data-day'));
+    } else if (act === 'toggle-debt') {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        toggleDebt(el.getAttribute('data-id'));
+    } else if (act === 'toggle-reminder') {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        toggleReminder(el.getAttribute('data-id'));
+    } else if (act === 'pick-day') {
+        S.settings.calSel = el.getAttribute('data-date');
+        var parts = S.settings.calSel.split('-');
+        S.settings.calY = +parts[0]; S.settings.calM = +parts[1] - 1;
+        saveState();
+        render();
+    } else if (act === 'cal-prev' || act === 'cal-next') {
+        var y = S.settings.calY, m = S.settings.calM + (act === 'cal-next' ? 1 : -1);
+        if (m < 0) { m = 11; y--; }
+        if (m > 11) { m = 0; y++; }
+        S.settings.calY = y; S.settings.calM = m;
+        saveState();
+        render();
+    } else if (act === 'auth-in') {
+        doSignIn();
+    } else if (act === 'auth-up') {
+        doSignUp();
+    } else if (act === 'auth-skip') {
+        SYNC.skipped = true;
+        render();
+    } else if (act === 'sync-now') {
+        toast('Syncing...');
+        syncNow(false);
+    } else if (act === 'sign-in-screen') {
+        closeSheet();
+        renderAuth();
+    } else if (act === 'sign-out') {
+        signOut();
+    } else if (act === 'edit-cats') {
+        openCategories(el.getAttribute('data-scope'));
+    } else if (act === 'cat-rename') {
+        CAT_EDIT = +el.getAttribute('data-i'); CAT_SUB = -1; renderCategories();
+    } else if (act === 'cat-del') {
+        catDelete(+el.getAttribute('data-i'));
+    } else if (act === 'sub-add') {
+        CAT_SUB = +el.getAttribute('data-i'); CAT_EDIT = -1; renderCategories();
+    } else if (act === 'sub-del') {
+        subDelete(+el.getAttribute('data-i'), +el.getAttribute('data-j'));
+    } else if (act === 'cat-submit') {
+        catSubmit();
+    } else if (act === 'cat-done') {
+        closeSheet();
+        render();
+    } else if (act === 'pick-option') {
+        openPicker(el.getAttribute('data-field'));
+    } else if (act === 'choose-option') {
+        chooseOption(el.getAttribute('data-field'), el.getAttribute('data-value'));
+    } else if (act === 'close-picker') {
+        closePicker();
+    } else if (act === 'open-settings') {
+        openSettings();
+    } else if (act === 'perm') {
+        if (window.Android && Android.requestNotificationPermission) {
+            try { Android.requestNotificationPermission(); toast('Check the permission prompt'); } catch (e) { }
+        } else toast('Notifications are handled by the phone app');
+    } else if (act === 'save-file') {
+        saveBackupFile();
+    } else if (act === 'copy-backup') {
+        copyBackup();
+    } else if (act === 'open-restore') {
+        openRestore();
+    } else if (act === 'pick-file') {
+        if (window.Android && Android.pickBackup) { try { Android.pickBackup(); return; } catch (e) { } }
+        webPickBackup();
+    } else if (act === 'do-restore') {
+        doRestore();
+    }
+}
+
+var touchStart = null, lastTouchAction = 0;
+
+document.addEventListener('touchstart', function (ev) {
+    var t = ev.touches && ev.touches[0];
+    touchStart = t ? { x: t.clientX, y: t.clientY } : null;
+}, { passive: true });
+
+document.addEventListener('touchend', function (ev) {
+    var el = closestAction(ev.target);
+    if (!el) return;
+    var t = ev.changedTouches && ev.changedTouches[0];
+    if (t && touchStart && (Math.abs(t.clientX - touchStart.x) > 12 || Math.abs(t.clientY - touchStart.y) > 12)) return;
+    lastTouchAction = Date.now();
+    handleAction(el, ev);
+}, false);
+
+document.addEventListener('click', function (ev) {
+    if (Date.now() - lastTouchAction < 900) return;
+    var el = closestAction(ev.target);
+    if (el) handleAction(el, ev);
+}, true);
+
+document.addEventListener('submit', function (ev) {
+    if (ev.target.id === 'rec-form') submitForm(ev);
+    else if (ev.target.id === 'settings-form') saveSettings(ev);
+});
+
+window.__handleBack = function () {
+    var picker = document.getElementById('picker');
+    if (picker && !picker.hidden) { closePicker(); return true; }
+    var sheet = document.getElementById('sheet');
+    if (sheet && !sheet.hidden) { closeSheet(); return true; }
+    return false;
+};
+
+/* ---------- boot ---------- */
+
+function showCrash(msg) {
+    var box = document.getElementById('crash');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'crash';
+        document.body.appendChild(box);
+    }
+    box.textContent = 'Something went wrong in the app: ' + msg;
+}
+
+window.onerror = function (message) {
+    showCrash(String(message || 'unknown error'));
+    return false;
+};
+
+function boot() {
+    SYNC.session = loadSession();
+    if (!SYNC.session && !SYNC.skipped) {
+        try { renderAuth(); } catch (e) { showCrash(e && e.message ? e.message : String(e)); }
+        return;
+    }
+    try {
+        render();
+    } catch (e) {
+        showCrash(e && e.message ? e.message : String(e));
+        return;
+    }
+    try { syncReminders(); } catch (e) { }
+    try { if (S.reminders.some(function (r) { return !r.done; })) askNotificationPermission(); } catch (e) { }
+    if (SYNC.session) syncNow(true);
+}
+
+boot();
+
+/* the web copy keeps its own files so it opens with no connection */
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () { });
+    });
+}
