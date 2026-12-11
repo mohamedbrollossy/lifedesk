@@ -46,7 +46,7 @@ function openSettings() {
         '<div style="height:8px"></div><button class="btn block" data-act="copy-backup">Copy backup text</button>' +
         '<div style="height:8px"></div><button class="btn block" data-act="open-restore">Restore from backup</button>' +
         '<div class="eyebrow" style="margin:20px 0 8px">About</div>' +
-        '<div class="note-box">Life Desk 1.3.5 (build 11). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
+        '<div class="note-box">Life Desk 1.3.6 (build 12). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
         '</div>';
     sheet.hidden = false;
     setBackHandled(true);
@@ -68,6 +68,120 @@ function saveSettings(ev) {
     closeSheet();
     render();
     toast('Settings saved');
+}
+
+/* ---------- the tabs inside Work ---------- */
+
+var WT_EDIT = -1;
+
+function openWorkTabs() {
+    var list = workTabs();
+    var sheet = document.getElementById('sheet');
+    var rows = list.map(function (t, i) {
+        var n = workRows(t.name).length;
+        return '<div class="catrow"><div class="catrow-head">' +
+            '<button type="button" class="catname" data-act="wt-rename" data-i="' + i + '">' + esc(t.name) +
+            (WT_EDIT === i ? ' <span class="small muted">(editing)</span>' : '') + '</button>' +
+            '<span class="chips">' +
+            '<span class="small muted" style="margin-right:6px">' + n + '</span>' +
+            '<button type="button" class="icon-btn" data-act="wt-up" data-i="' + i + '" aria-label="Move up">&#8593;</button>' +
+            '<button type="button" class="icon-btn" data-act="wt-down" data-i="' + i + '" aria-label="Move down">&#8595;</button>' +
+            '<button type="button" class="icon-btn" data-act="wt-del" data-i="' + i + '" aria-label="Remove tab">&#10005;</button>' +
+            '</span></div></div>';
+    }).join('');
+
+    var editing = WT_EDIT >= 0 && list[WT_EDIT];
+    sheet.innerHTML = '<div class="sheet-back" data-act="close-sheet"></div>' +
+        '<div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Work tabs">' +
+        '<div class="sheet-grab"></div>' +
+        '<div class="sheet-head"><h2>Work tabs</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">&#10005;</button></div>' +
+        '<div class="note-box" style="margin-bottom:12px">Rename them, move them, add your own. The first one opens when you tap Work. The number is how many items are inside.</div>' +
+        rows +
+        '<div class="field" style="margin-top:14px"><label for="wt-new">' +
+        (editing ? 'New name for ' + esc(editing.name) : 'Add a tab') + '</label>' +
+        '<input id="wt-new" type="text" placeholder="' + (editing ? 'Type the new name' : 'e.g. Reports') + '" value="">' +
+        (editing ? '<div class="small muted" style="margin-top:6px">Renaming a tab keeps everything inside it.</div>' : '') + '</div>' +
+        '<div class="sheet-actions">' +
+        (editing ? '<button class="btn primary" data-act="wt-save-name">Save name</button>' : '<button class="btn primary" data-act="wt-add">Add tab</button>') +
+        '<button class="btn" data-act="close-sheet">Done</button></div></div>';
+    sheet.hidden = false;
+    setBackHandled(true);
+    var inp = document.getElementById('wt-new');
+    if (inp) inp.focus({ preventScroll: true });
+}
+
+function workTabMove(i, dir) {
+    var list = workTabs().slice();
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    var t = list[i]; list[i] = list[j]; list[j] = t;
+    saveWorkTabs(list);
+    WT_EDIT = -1;
+    openWorkTabs();
+    render();
+}
+
+function workTabAdd() {
+    var inp = document.getElementById('wt-new');
+    var name = (inp && inp.value || '').trim();
+    if (!name) { toast('Type a name for the tab'); return; }
+    var list = workTabs();
+    if (list.some(function (t) { return t.name.toLowerCase() === name.toLowerCase(); })) {
+        toast('There is already a tab called ' + name);
+        return;
+    }
+    list = list.slice();
+    list.push({ name: name, coll: 'extra' });
+    saveWorkTabs(list);
+    WT_EDIT = -1;
+    openWorkTabs();
+    render();
+    toast('Added ' + name);
+}
+
+function workTabRename() {
+    var list = workTabs().slice();
+    var t = list[WT_EDIT];
+    if (!t) return;
+    var inp = document.getElementById('wt-new');
+    var name = (inp && inp.value || '').trim();
+    if (!name) { toast('Type the new name'); return; }
+    if (list.some(function (x, i) { return i !== WT_EDIT && x.name.toLowerCase() === name.toLowerCase(); })) {
+        toast('There is already a tab called ' + name);
+        return;
+    }
+    var oldName = t.name;
+    t.name = name;
+    /* anything filed under the old name follows it */
+    if (t.coll === 'extra') {
+        S.workExtra.forEach(function (x) { if (x.tab === oldName) x.tab = name; });
+    }
+    if (S.settings.workTab === oldName) S.settings.workTab = name;
+    saveWorkTabs(list);
+    WT_EDIT = -1;
+    openWorkTabs();
+    render();
+    toast('Renamed');
+}
+
+function workTabDelete(i) {
+    var list = workTabs();
+    var t = list[i];
+    if (!t) return;
+    if (list.length <= 1) { toast('Keep at least one tab'); return; }
+    var n = workRows(t.name).length;
+    if (n) {
+        toast(n + ' item' + (n === 1 ? ' is' : 's are') + ' in ' + t.name + '. Move or delete them first.');
+        return;
+    }
+    list = list.slice();
+    list.splice(i, 1);
+    saveWorkTabs(list);
+    if (S.settings.workTab === t.name) S.settings.workTab = list[0].name;
+    WT_EDIT = -1;
+    openWorkTabs();
+    render();
+    toast('Removed ' + t.name);
 }
 
 /* ---------- order of the tabs inside a group ---------- */
@@ -314,6 +428,24 @@ function handleAction(el, ev) {
         S.settings.calY = y; S.settings.calM = m;
         saveState();
         render();
+    } else if (act === 'work-tab') {
+        S.settings.workTab = el.getAttribute('data-name');
+        saveState();
+        render();
+        window.scrollTo(0, 0);
+    } else if (act === 'work-tabs-manage') {
+        openWorkTabs();
+    } else if (act === 'wt-up' || act === 'wt-down') {
+        workTabMove(+el.getAttribute('data-i'), act === 'wt-up' ? -1 : 1);
+    } else if (act === 'wt-rename') {
+        WT_EDIT = +el.getAttribute('data-i');
+        openWorkTabs();
+    } else if (act === 'wt-save-name') {
+        workTabRename();
+    } else if (act === 'wt-del') {
+        workTabDelete(+el.getAttribute('data-i'));
+    } else if (act === 'wt-add') {
+        workTabAdd();
     } else if (act === 'reorder-subs') {
         openSubOrder();
     } else if (act === 'sub-up' || act === 'sub-down') {
