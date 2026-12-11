@@ -110,6 +110,34 @@ VIEWS.dev = function () {
             '</section>';
     });
 
+    /* anything filed under a category that is no longer in the list still shows here,
+       so the count on Today and what he finds when he taps through always agree */
+    var known = cats.map(function (c) { return c.name; });
+    var stray = S.dev.filter(function (x) { return known.indexOf(resolveDevCat(x)) < 0; });
+    var straySess = S.sessions.filter(function (x) { return known.indexOf(resolveDevCat(x)) < 0; });
+    if (stray.length || straySess.length) {
+        html += '<section class="sec"><div class="sec-head"><div><h2 style="font-size:17px">Not in a category</h2>' +
+            '<div class="sub">' + stray.length + ' item' + (stray.length === 1 ? '' : 's') + ' filed under a category name that is not in your list any more. ' +
+            'Open one and pick a category to put it back.</div></div></div>';
+        if (stray.length) {
+            html += '<div class="stack" style="margin-top:12px">' + stray.map(function (x) {
+                var p = Math.max(0, Math.min(100, num(x.progress)));
+                return '<button class="card" data-act="edit" data-coll="dev" data-id="' + x.id + '">' +
+                    '<div class="row-between"><h3>' + esc(x.title) + '</h3>' + (x.cat || x.kind ? '<span class="tag">' + esc(x.cat || x.kind) + '</span>' : '') + '</div>' +
+                    '<div class="bar"><i style="width:' + p + '%"></i></div>' +
+                    '<div class="meta">' + p + '%</div></button>';
+            }).join('') + '</div>';
+        }
+        if (straySess.length) {
+            html += '<div class="list" style="margin-top:12px">' + straySess.slice(0, 10).map(function (x) {
+                return '<button class="item" data-act="edit" data-coll="sessions" data-id="' + x.id + '">' +
+                    '<span class="grow"><b>' + esc(x.subject || 'Time entry') + '</b><div class="sub">' +
+                    esc(shortDate(x.date)) + ' &middot; ' + esc(minutesLabel(x.minutes)) + '</div></span></button>';
+            }).join('') + '</div>';
+        }
+        html += '</section>';
+    }
+
     return html;
 };
 
