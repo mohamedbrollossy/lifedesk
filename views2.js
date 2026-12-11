@@ -151,7 +151,9 @@ VIEWS.work = function () {
     var openTasks = workOpen().length;
 
     var strip = '<div class="subtabs inner" role="tablist" aria-label="Work tabs">' + tabs.map(function (t) {
-        var n = workRows(t.name).length;
+        var n = t.name === 'Follow-ups'
+            ? S.followups.filter(function (x) { return x.status === 'Waiting on them'; }).length
+            : workRows(t.name).length;
         return '<button class="subtab" role="tab" aria-selected="' + (t.name === cur.name) + '" data-act="work-tab" data-name="' + esc(t.name) + '">' +
             esc(t.name) + ' <span class="tabcount">' + n + '</span></button>';
     }).join('') + '</div>' +
@@ -160,7 +162,9 @@ VIEWS.work = function () {
 
     var addBtn = cur.coll === 'work'
         ? '<button class="btn small primary" data-act="add" data-coll="work">Add task</button>'
-        : (cur.coll === 'followups'
+        : (cur.name === 'Follow-ups'
+            ? '<button class="btn small primary" data-act="add" data-coll="followups" data-preset="status=Waiting%20on%20them">Add follow-up</button>'
+            : cur.coll === 'followups'
             ? '<button class="btn small primary" data-act="add" data-coll="followups">Add email</button>'
             : '<button class="btn small primary" data-act="add" data-coll="workExtra" data-preset="tab=' + encodeURIComponent(cur.name) + '">Add ' + esc(cur.name.toLowerCase().replace(/s$/, '')) + '</button>');
 
@@ -193,6 +197,92 @@ VIEWS.work = function () {
         (late ? '<div class="small" style="margin-top:12px;color:var(--red)">' + late + ' item' + (late > 1 ? 's are' : ' is') + ' past the due date.</div>' : ''));
 };
 
+/* ---------- follow-ups: what he is waiting on someone else for ---------- */
+
+function daysSince(s) {
+    if (!s) return null;
+    var a = new Date(s + 'T12:00:00'), b = new Date(today() + 'T12:00:00');
+    if (isNaN(a.getTime())) return null;
+    return Math.round((b - a) / 86400000);
+}
+
+function chaseLabel(due) {
+    if (!due) return '';
+    var t = today();
+    if (due < t) {
+        var d = Math.round((new Date(t + 'T12:00:00') - new Date(due + 'T12:00:00')) / 86400000);
+        return d === 1 ? '1 day late' : d + ' days late';
+    }
+    if (due === t) return 'Chase today';
+    if (due === iso(daysFromNow(1))) return 'Chase tomorrow';
+    return 'Chase ' + shortDate(due);
+}
+
+function followupRow(x) {
+    var late = x.due && x.due < today();
+    var waited = daysSince(x.since);
+    var bits = [];
+    if (x.subject && x.subject !== x.who) bits.push(esc(x.subject));
+    if (x.need) bits.push(esc(x.need));
+    if (waited !== null && waited > 0) bits.push('waiting ' + waited + 'd');
+    if (x.chased) bits.push('chased ' + shortDate(x.chased));
+    return '<button class="item" data-act="edit" data-coll="followups" data-id="' + x.id + '">' +
+        '<span class="grow"><b>' + esc(x.who || x.subject || 'Follow-up') + '</b>' +
+        (bits.length ? '<div class="sub">' + bits.join(' &middot; ') + '</div>' : '') + '</span>' +
+        (x.due ? '<span class="pill ' + (late ? 'late' : '') + '">' + esc(chaseLabel(x.due)) + '</span>' : '') +
+        '<span class="pill chase" data-act="chase-followup" data-id="' + x.id + '">Chased</span></button>';
+}
+
+function followupGroup(title, list, late) {
+    return '<div class="eyebrow" style="margin:18px 0 8px' + (late ? ';color:var(--red)' : '') + '">' +
+        esc(title) + ' &middot; ' + list.length + '</div>' +
+        '<div class="list">' + list.map(followupRow).join('') + '</div>';
+}
+
+function followupBoard(rows) {
+    function byDue(a, b) { return String(a.due || '9999').localeCompare(String(b.due || '9999')); }
+    var t = today(), week = iso(daysFromNow(7));
+    var waiting = rows.filter(function (x) { return x.status === 'Waiting on them'; });
+    var owed = rows.filter(function (x) { return x.status !== 'Done' && x.status !== 'Waiting on them'; });
+    var overdue = waiting.filter(function (x) { return x.due && x.due < t; }).sort(byDue);
+    var soon = waiting.filter(function (x) { return x.due && x.due >= t && x.due <= week; }).sort(byDue);
+    var later = waiting.filter(function (x) { return !x.due || x.due > week; }).sort(byDue);
+
+    var out = rows.length ? stats([['Waiting on others', String(waiting.length)], ['Past the date', String(overdue.length)], ['You owe', String(owed.length)]]) : '';
+
+    if (!waiting.length) {
+        out += '<div style="margin-top:14px">' + emptyBox(
+            rows.length ? 'Nothing waiting on anyone' : 'Nothing you are waiting for yet',
+            rows.length
+                ? 'Everything on the list is done or waiting on you. Add what someone else owes you and the date you want to chase it.'
+                : 'Add what you are waiting for, who has it, and the date you want to chase it. This list keeps the chasing in one place.',
+            null) + '</div>' +
+            '<div style="margin-top:12px"><button class="btn primary block" data-act="add" data-coll="followups" data-preset="status=Waiting%20on%20them">Add a follow-up</button></div>';
+    } else {
+        if (overdue.length) out += followupGroup('Past the date', overdue, true);
+        if (soon.length) out += followupGroup('Chase this week', soon);
+        if (later.length) out += followupGroup('Later', later);
+    }
+
+    if (owed.length) {
+        out += '<div class="note-box" style="margin-top:14px">' + owed.length + (owed.length === 1 ? ' item is' : ' items are') +
+            ' waiting on you rather than on them. Those stay under Emails.</div>';
+    }
+    return out;
+}
+
+function chaseFollowup(id) {
+    var f = S.followups.filter(function (x) { return x.id === id; })[0];
+    if (!f) return;
+    var next = iso(daysFromNow(7));
+    f.chased = today();
+    f.due = next;
+    if (f.status !== 'Waiting on them') f.status = 'Waiting on them';
+    saveState();
+    render();
+    toast('Chased · next ' + shortDate(next));
+}
+
 /* the list under whichever Work tab is open */
 function workTabBody(cur) {
     var rows = workRows(cur.name);
@@ -218,6 +308,8 @@ function workTabBody(cur) {
                 (w.priority && w.priority !== 'Normal' ? ' &middot; ' + esc(w.priority) : '') + '</div></span>' + pill + '</button>';
         }).join('') + '</div>';
     }
+
+    if (cur.coll === 'followups' && cur.name === 'Follow-ups') return followupBoard(rows);
 
     if (cur.coll === 'followups') {
         var f = rows.slice().sort(function (a, b) { return String(a.due || '9999').localeCompare(String(b.due || '9999')); });
