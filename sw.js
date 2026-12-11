@@ -1,5 +1,5 @@
 'use strict';
-var CACHE = 'lifedesk-1796962324';
+var CACHE = 'lifedesk-1796962543';
 var FILES = ['index.html', 'style.css', 'core.js', 'views.js', 'views2.js', 'views3.js', 'sync.js', 'forms.js', 'cats.js', 'boot.js'];
 
 self.addEventListener('install', function (e) {
