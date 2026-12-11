@@ -187,7 +187,7 @@ VIEWS.today = function () {
         '<div class="date">' + now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }) + '</div>' +
         '<h1>' + greet + ', ' + esc(name) + '.</h1>' +
         '<div class="line">' + (dueWork.length ? dueWork.length + ' work item' + (dueWork.length > 1 ? 's' : '') + ' due today' : 'Nothing due at work today') +
-        ' &middot; ' + doneHabits + ' of ' + S.habits.length + ' habit' + (S.habits.length === 1 ? '' : 's') + ' done' +
+        ' &middot; ' + (S.habits.length ? doneHabits + ' of ' + S.habits.length + ' habit' + (S.habits.length === 1 ? '' : 's') + ' done' : 'no habits yet') +
         (dueDebts.length ? ' &middot; ' + dueDebts.length + ' debt' + (dueDebts.length > 1 ? 's' : '') + ' due' : '') +
         moneyLine(now) + '</div>' +
         '<div class="hero-stats">' +
