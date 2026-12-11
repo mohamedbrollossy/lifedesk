@@ -144,33 +144,34 @@ VIEWS.dev = function () {
 /* ---------- work ---------- */
 
 VIEWS.work = function () {
-    var order = { 'Doing': 0, 'Next': 1, 'Waiting': 2, 'Done': 3 };
-    var list = S.work.slice().sort(function (a, b) {
-        var oa = order[a.status] == null ? 1 : order[a.status], ob = order[b.status] == null ? 1 : order[b.status];
-        if (oa !== ob) return oa - ob;
-        return String(a.due || '9999').localeCompare(String(b.due || '9999'));
-    });
-    var open = workOpen().length;
-    var done = S.work.filter(function (w) { return w.status === 'Done'; }).length;
-    var late = S.work.filter(function (w) { return w.status !== 'Done' && w.due && w.due < today(); }).length;
+    var tabs = workTabs();
+    var cur = workTab();
+    var openTasks = workOpen().length;
+
+    var strip = '<div class="subtabs inner" role="tablist" aria-label="Work tabs">' + tabs.map(function (t) {
+        var n = workRows(t.name).length;
+        return '<button class="subtab" role="tab" aria-selected="' + (t.name === cur.name) + '" data-act="work-tab" data-name="' + esc(t.name) + '">' +
+            esc(t.name) + ' <span class="tabcount">' + n + '</span></button>';
+    }).join('') + '</div>' +
+    '<div class="work-tools"><button class="order-pill" data-act="work-tabs-manage">' +
+    '<span aria-hidden="true">&#9776;</span> Tabs</button></div>';
+
+    var addBtn = cur.coll === 'work'
+        ? '<button class="btn small primary" data-act="add" data-coll="work">Add task</button>'
+        : (cur.coll === 'followups'
+            ? '<button class="btn small primary" data-act="add" data-coll="followups">Add email</button>'
+            : '<button class="btn small primary" data-act="add" data-coll="workExtra" data-preset="tab=' + encodeURIComponent(cur.name) + '">Add ' + esc(cur.name.toLowerCase().replace(/s$/, '')) + '</button>');
 
     var html = '<section class="sec"><div class="sec-head"><div><h2>Work</h2><div class="sub">' +
-        'Tasks and their due dates &middot; ' + open + ' open &middot; ' + done + ' done</div></div>' +
-        '<button class="btn small primary" data-act="add" data-coll="work">Add task</button></div>';
+        'Everything work &middot; ' + openTasks + ' open task' + (openTasks === 1 ? '' : 's') + '</div></div>' + addBtn + '</div>' +
+        strip + workTabBody(cur) + '</section>';
 
-    if (!list.length) return html + emptyBox('No work items', 'Tasks and projects, with a due date and a status.', 'work') + '</section>';
+    if (cur.coll !== 'work') return html;
 
-    html += stats([['Open', String(open)], ['Late', String(late)], ['Done', String(done)]]);
-
-    html += '<div class="list" style="margin-top:14px">' + list.map(function (w) {
-        var isLate = w.status !== 'Done' && w.due && w.due < today();
-        var pill = w.status === 'Done' ? '<span class="pill done">Done</span>' : (isLate ? '<span class="pill late">Late</span>' : '<span class="pill">' + esc(w.status || 'Next') + '</span>');
-        return '<button class="item" data-act="edit" data-coll="work" data-id="' + w.id + '">' +
-            '<span class="grow"><b>' + esc(w.title) + '</b><div class="sub">' +
-            (w.project ? esc(w.project) : 'No project') + (w.due ? ' &middot; ' + esc(relDay(w.due)) : '') +
-            (w.priority && w.priority !== 'Normal' ? ' &middot; ' + esc(w.priority) : '') + '</div></span>' + pill + '</button>';
-    }).join('') + '</div></section>';
-
+    var order = { 'Doing': 0, 'Next': 1, 'Waiting': 2, 'Done': 3 };
+    var open = S.work.filter(function (w) { return w.status !== 'Done'; }).length;
+    var done = S.work.filter(function (w) { return w.status === 'Done'; }).length;
+    var late = S.work.filter(function (w) { return w.status !== 'Done' && w.due && w.due < today(); }).length;
     var byStatus = {};
     S.work.forEach(function (w) { var k = w.status || 'Next'; byStatus[k] = (byStatus[k] || 0) + 1; });
     var statusList = Object.keys(byStatus).map(function (k) { return { label: k, value: byStatus[k] }; })
@@ -189,6 +190,60 @@ VIEWS.work = function () {
         (projectList.length ? '<div class="eyebrow" style="margin:16px 0 8px">Open by project</div>' + bars(projectList) : '') +
         (late ? '<div class="small" style="margin-top:12px;color:var(--red)">' + late + ' item' + (late > 1 ? 's are' : ' is') + ' past the due date.</div>' : ''));
 };
+
+/* the list under whichever Work tab is open */
+function workTabBody(cur) {
+    var rows = workRows(cur.name);
+
+    if (cur.coll === 'work') {
+        var order = { 'Doing': 0, 'Next': 1, 'Waiting': 2, 'Done': 3 };
+        var list = rows.slice().sort(function (a, b) {
+            var oa = order[a.status] == null ? 1 : order[a.status], ob = order[b.status] == null ? 1 : order[b.status];
+            if (oa !== ob) return oa - ob;
+            return String(a.due || '9999').localeCompare(String(b.due || '9999'));
+        });
+        var open = rows.filter(function (w) { return w.status !== 'Done'; }).length;
+        var done = rows.filter(function (w) { return w.status === 'Done'; }).length;
+        var late = rows.filter(function (w) { return w.status !== 'Done' && w.due && w.due < today(); }).length;
+        var out = stats([['Open', String(open)], ['Late', String(late)], ['Done', String(done)]]);
+        if (!list.length) return out + emptyBox('No tasks yet', 'Add the things you have to do, with a due date and a status.', 'work');
+        return out + '<div class="list" style="margin-top:14px">' + list.map(function (w) {
+            var isLate = w.status !== 'Done' && w.due && w.due < today();
+            var pill = w.status === 'Done' ? '<span class="pill done">Done</span>' : (isLate ? '<span class="pill late">Late</span>' : '<span class="pill">' + esc(w.status || 'Next') + '</span>');
+            return '<button class="item" data-act="edit" data-coll="work" data-id="' + w.id + '">' +
+                '<span class="grow"><b>' + esc(w.title) + '</b><div class="sub">' +
+                (w.project ? esc(w.project) : 'No project') + (w.due ? ' &middot; ' + esc(relDay(w.due)) : '') +
+                (w.priority && w.priority !== 'Normal' ? ' &middot; ' + esc(w.priority) : '') + '</div></span>' + pill + '</button>';
+        }).join('') + '</div>';
+    }
+
+    if (cur.coll === 'followups') {
+        var f = rows.slice().sort(function (a, b) { return String(a.due || '9999').localeCompare(String(b.due || '9999')); });
+        if (!f.length) return emptyBox('No emails tracked', 'Who you owe a reply, what you are waiting for, and by when.', 'followups');
+        return '<div class="list">' + f.map(function (x) {
+            var pill = x.status === 'Done' ? '<span class="pill done">Done</span>' : '<span class="pill">' + esc(x.status || 'Waiting on me') + '</span>';
+            return '<button class="item" data-act="edit" data-coll="followups" data-id="' + x.id + '">' +
+                '<span class="grow"><b>' + esc(x.subject) + '</b><div class="sub">' +
+                (x.who ? esc(x.who) : 'No name') + (x.need ? ' &middot; ' + esc(x.need) : '') +
+                (x.due ? ' &middot; ' + esc(relDay(x.due)) : '') + '</div></span>' + pill + '</button>';
+        }).join('') + '</div>';
+    }
+
+    var extra = rows.slice().sort(function (a, b) { return String(b.date || b.due || '').localeCompare(String(a.date || a.due || '')); });
+    if (!extra.length) {
+        return emptyBox('Nothing in ' + cur.name + ' yet',
+            'Add a ' + cur.name.toLowerCase().replace(/s$/, '') + ' and it stays under this tab. Add more tabs with Tabs if you need them.',
+            'workExtra');
+    }
+    return '<div class="list">' + extra.map(function (x) {
+        var pill = x.status === 'Done' ? '<span class="pill done">Done</span>' : (x.status ? '<span class="pill">' + esc(x.status) + '</span>' : '');
+        return '<button class="item" data-act="edit" data-coll="workExtra" data-id="' + x.id + '">' +
+            '<span class="grow"><b>' + esc(x.title) + '</b><div class="sub">' +
+            (x.who ? esc(x.who) : 'No name') +
+            (x.date ? ' &middot; ' + esc(shortDate(x.date)) + (x.time ? ' ' + esc(x.time) : '') : '') +
+            (x.note ? ' &middot; ' + esc(x.note) : '') + '</div></span>' + pill + '</button>';
+    }).join('') + '</div>';
+}
 
 /* ---------- money ---------- */
 
