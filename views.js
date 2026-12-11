@@ -129,9 +129,9 @@ function render() {
     if (subBar) {
         if (g.subs.length > 1) {
             subBar.hidden = false;
-            subBar.innerHTML = g.subs.map(function (x) {
+            subBar.innerHTML = subOrder(g.id).map(function (x) {
                 return '<button class="subtab" role="tab" aria-selected="' + (subId === x.id) + '" data-act="sub" data-sub="' + x.id + '">' + x.label + '</button>';
-            }).join('');
+            }).join('') + '<button class="subtab reorder" data-act="reorder-subs" aria-label="Reorder these tabs">&#8645; Order</button>';
         } else {
             subBar.hidden = true;
             subBar.innerHTML = '';
