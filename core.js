@@ -6,7 +6,7 @@ var CURRENCIES = ['EGP', 'USD', 'EUR', 'GBP', 'SAR', 'AED'];
 var AREAS = ['Work', 'Money', 'Health', 'Learning', 'Personal', 'Family'];
 var GROUPS = [
     { id: 'today', label: 'Today', subs: [{ id: 'today', label: 'Overview' }] },
-    { id: 'plan', label: 'Plan', subs: [
+    { id: 'plan', label: 'Agenda', subs: [
         { id: 'month', label: 'Calendar' }, { id: 'goals', label: 'Goals' },
         { id: 'reminders', label: 'Reminders' }, { id: 'work', label: 'Work' }
     ] },
