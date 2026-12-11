@@ -131,7 +131,8 @@ function render() {
         if (g.subs.length > 1) {
             subBar.hidden = false;
             subBar.innerHTML = subOrder(g.id).map(function (x) {
-                return '<button class="subtab" role="tab" aria-selected="' + (subId === x.id) + '" data-act="sub" data-sub="' + x.id + '">' + x.label + '</button>';
+                var lab = (x.id === 'wird' && typeof wirdName === 'function') ? wirdName() : x.label;
+                return '<button class="subtab" role="tab" aria-selected="' + (subId === x.id) + '" data-act="sub" data-sub="' + x.id + '">' + esc(lab) + '</button>';
             }).join('');
             if (toolsRow) {
                 toolsRow.hidden = false;
@@ -171,6 +172,55 @@ var VIEWS = {};
 
 /* ---------- today ---------- */
 
+/* ---------- today: cards he controls ---------- */
+
+var TODAY_CARD_CATALOG = [
+    { id: 'rings', name: 'Habit rings', size: 'w' },
+    { id: 'goals', name: 'Goals', size: 's' },
+    { id: 'work', name: 'Work', size: 's' },
+    { id: 'month', name: 'Month', size: 's' },
+    { id: 'money', name: 'Money', size: 's' },
+    { id: 'self', name: 'Self', size: 's' },
+    { id: 'expenses', name: 'Expenses', size: 's' },
+    { id: 'debts', name: 'Debts', size: 's' },
+    { id: 'habits', name: 'Habit chain', size: 's' },
+    { id: 'reminders', name: 'Reminders', size: 'w' },
+    { id: 'agenda', name: 'Today', size: 'w' },
+    { id: 'calendar', name: 'This month', size: 'f' },
+    { id: 'moneyTotal', name: 'Money total', size: 'w' }
+];
+
+/* the useful ones only: no duplicate tiles, nothing that just repeats another tab */
+var DEFAULT_TODAY_CARDS = [
+    { id: 'rings', size: 'w' },
+    { id: 'goals', size: 's' },
+    { id: 'work', size: 's' },
+    { id: 'month', size: 's' },
+    { id: 'self', size: 's' },
+    { id: 'reminders', size: 'w' },
+    { id: 'agenda', size: 'w' },
+    { id: 'calendar', size: 'w' },
+    { id: 'moneyTotal', size: 'w' }
+];
+
+function cardMeta(id) {
+    for (var i = 0; i < TODAY_CARD_CATALOG.length; i++) if (TODAY_CARD_CATALOG[i].id === id) return TODAY_CARD_CATALOG[i];
+    return null;
+}
+
+function todayCards() {
+    var saved = S.settings.todayCards;
+    var list = Array.isArray(saved) ? saved : DEFAULT_TODAY_CARDS;
+    return list.filter(function (c) { return c && cardMeta(c.id); }).map(function (c) {
+        return { id: c.id, size: (c.size === 'w' || c.size === 'f') ? c.size : 's' };
+    });
+}
+
+function saveTodayCards(list) {
+    S.settings.todayCards = list;
+    saveState();
+}
+
 VIEWS.today = function () {
     var now = new Date();
     var h = now.getHours();
@@ -191,7 +241,7 @@ VIEWS.today = function () {
     var monthSpend = expenseSum(expensesInMonth(now.getFullYear(), now.getMonth()));
     var dt = debtTotals();
 
-    var html = '<div class="today-top"><section class="hero">' +
+    var hero = '<section class="hero">' +
         '<div class="date">' + now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }) + '</div>' +
         '<h1>' + greet + ', ' + esc(name) + '.</h1>' +
         '<div class="line">' + (dueWork.length ? dueWork.length + ' work item' + (dueWork.length > 1 ? 's' : '') + ' due today' : 'Nothing due at work today') +
@@ -204,70 +254,107 @@ VIEWS.today = function () {
         '<div class="stat"><b>' + compact(base.total) + '</b><span>' + esc(S.settings.base) + ' on hand</span></div>' +
         '</div></section>';
 
-    html += '<div class="rings">' +
+    var rings = '<div class="rings">' +
         ring(S.habits.length ? doneHabits / S.habits.length : 0, doneHabits + '/' + S.habits.length, 'Habits today') +
         ring(habitsWeekPct() / 100, habitsWeekPct() + '%', 'This week') +
         ring(bestStreak ? Math.min(1, bestStreak / 30) : 0, bestStreak + 'd', 'Best chain') +
-        '</div></div>';
-
-    html += '<div class="grid" style="margin-top:16px">' +
-        tile('goals', 'Goals', String(activeGoals.length), activeGoals.length ? 'in progress' : 'none yet') +
-        tile('month', 'Month', String(eventsInMonth(now.getFullYear(), now.getMonth()).length), 'events this month') +
-        tile('dev', 'Self', String(devOpen.length), 'active') +
-        tile('work', 'Work', String(workOpen().length), 'open tasks') +
-        tile('money', 'Money', compact(base.total, S.settings.base), Object.keys(by).length + (Object.keys(by).length === 1 ? ' currency' : ' currencies')) +
-        tile('expenses', 'Expenses', compact(monthSpend, S.settings.base), 'this month') +
-        tile('debts', 'Debts', String(openDebts().length), dt.owe ? compact(dt.owe, S.settings.base) + ' owed' : 'all clear') +
-        tile('habits', 'Habit chain', String(S.habits.length), bestStreak ? bestStreak + ' day best' : (S.habits.length ? 'no streak yet' : 'start one')) +
         '</div>';
 
-    html += '<div class="dash"><section class="sec"><div class="sec-head"><div><h2>Reminders</h2>' +
-        '<div class="sub">' + (rems.length ? 'Next: ' + esc(dateTimeLabel(rems[0].at)) : 'Nothing scheduled') + '</div></div>' +
-        '<button class="btn small" data-act="add" data-coll="reminders">Add reminder</button></div>';
-    if (!rems.length) {
-        html += '<div class="empty">No reminders yet. Add one and your phone will notify you at that time.</div>';
-    } else {
-        html += '<div class="list">' + rems.map(function (r) {
-            var late = new Date(r.at).getTime() < Date.now();
-            return '<button class="item" data-act="edit" data-coll="reminders" data-id="' + r.id + '">' +
-                '<span class="tick ' + (r.done ? 'on' : '') + '" data-act="toggle-reminder" data-id="' + r.id + '">&#10003;</span>' +
-                '<span class="grow"><b>' + esc(r.title) + '</b><div class="sub">' + esc(dateTimeLabel(r.at)) +
-                (r.repeat && r.repeat !== 'none' ? ' &middot; ' + esc(r.repeat) : '') + '</div></span>' +
-                (late ? '<span class="pill late">Due</span>' : '') + '</button>';
-        }).join('') + '</div>';
-    }
-    html += '</section>';
+    var cards = todayCards();
+    var hasRings = cards.some(function (c) { return c.id === 'rings'; });
 
-    if (evs.length || dueDebts.length) {
-        html += '<section class="sec"><div class="sec-head"><div><h2>Today</h2><div class="sub">' +
-            (evs.length + dueDebts.length) + ' on the calendar</div></div>' +
-            '<button class="btn small" data-act="add" data-coll="events">Add event</button></div><div class="list">' +
-            evs.map(function (e) {
+    var html = '<div class="today-top' + (hasRings ? '' : ' solo') + '">' + hero + (hasRings ? rings : '') + '</div>';
+
+    html += '<div class="today-tools"><button class="order-pill" data-act="today-cards" aria-label="Choose what shows on Today">' +
+        '<span aria-hidden="true">&#9776;</span> Cards</button></div>';
+
+    var R = {
+        goals: function () {
+            return tile('goals', 'Goals', String(activeGoals.length), activeGoals.length ? 'in progress' : 'none yet');
+        },
+        work: function () {
+            return tile('work', 'Work', String(workOpen().length), 'open tasks');
+        },
+        month: function () {
+            return tile('month', 'Month', String(eventsInMonth(now.getFullYear(), now.getMonth()).length), 'events this month');
+        },
+        money: function () {
+            var n = Object.keys(by).length;
+            return tile('money', 'Money', compact(base.total, S.settings.base), n + (n === 1 ? ' currency' : ' currencies'));
+        },
+        self: function () {
+            return tile('dev', 'Self', String(devOpen.length), 'active');
+        },
+        expenses: function () {
+            return tile('expenses', 'Expenses', compact(monthSpend, S.settings.base), 'this month');
+        },
+        debts: function () {
+            return tile('debts', 'Debts', String(openDebts().length), dt.owe ? compact(dt.owe, S.settings.base) + ' owed' : 'all clear');
+        },
+        habits: function () {
+            return tile('habits', 'Habit chain', String(S.habits.length), bestStreak ? bestStreak + ' day best' : (S.habits.length ? 'no streak yet' : 'start one'));
+        },
+        reminders: function () {
+            return '<section class="ccard"><div class="ccard-head"><div><h2>Reminders</h2>' +
+                '<div class="sub">' + (rems.length ? 'Next: ' + esc(dateTimeLabel(rems[0].at)) : 'Nothing scheduled') + '</div></div>' +
+                '<button class="btn small" data-act="add" data-coll="reminders">Add</button></div>' +
+                (!rems.length
+                    ? '<div class="empty">No reminders yet. Add one and your phone will notify you at that time.</div>'
+                    : '<div class="list">' + rems.map(function (r) {
+                        var late = new Date(r.at).getTime() < Date.now();
+                        return '<button class="item" data-act="edit" data-coll="reminders" data-id="' + r.id + '">' +
+                            '<span class="tick ' + (r.done ? 'on' : '') + '" data-act="toggle-reminder" data-id="' + r.id + '">&#10003;</span>' +
+                            '<span class="grow"><b>' + esc(r.title) + '</b><div class="sub">' + esc(dateTimeLabel(r.at)) +
+                            (r.repeat && r.repeat !== 'none' ? ' &middot; ' + esc(r.repeat) : '') + '</div></span>' +
+                            (late ? '<span class="pill late">Due</span>' : '') + '</button>';
+                    }).join('') + '</div>') + '</section>';
+        },
+        agenda: function () {
+            var items = evs.map(function (e) {
                 return '<button class="item" data-act="edit" data-coll="events" data-id="' + e.id + '">' +
-                    '<span class="grow"><b>' + esc(e.title) + '</b><div class="sub">' + esc(e.time || 'All day') + (e.kind ? ' &middot; ' + esc(e.kind) : '') + '</div></span></button>';
-            }).join('') +
-            dueDebts.map(function (d) {
+                    '<span class="grow"><b>' + esc(e.title) + '</b><div class="sub">' + esc(e.time || 'All day') +
+                    (e.kind ? ' &middot; ' + esc(e.kind) : '') + '</div></span></button>';
+            }).join('') + dueDebts.map(function (d) {
                 return '<button class="item" data-act="edit" data-coll="debts" data-id="' + d.id + '">' +
                     '<span class="grow"><b>' + esc(d.party) + '</b><div class="sub">Debt &middot; ' +
                     esc(d.direction || 'I owe') + ' &middot; ' + esc(money(d.amount, d.currency)) + '</div></span>' +
                     '<span class="pill late">Due</span></button>';
-            }).join('') + '</div></section>';
+            }).join('');
+            return '<section class="ccard"><div class="ccard-head"><div><h2>Today</h2>' +
+                '<div class="sub">' + (evs.length + dueDebts.length ? (evs.length + dueDebts.length) + ' on the calendar' : 'Nothing on the calendar') + '</div></div>' +
+                '<button class="btn small" data-act="add" data-coll="events">Add event</button></div>' +
+                (items ? '<div class="list">' + items + '</div>' : '<div class="empty">Nothing on the calendar today.</div>') + '</section>';
+        },
+        calendar: function () {
+            return '<section class="ccard"><div class="ccard-head"><div><h2>This month</h2>' +
+                '<div class="sub">' + MONTHS[now.getMonth()] + ' ' + now.getFullYear() + '</div></div>' +
+                '<button class="btn small ghost" data-act="tab" data-tab="month">Open</button></div>' +
+                '<div class="cal mini">' + calGrid(now.getFullYear(), now.getMonth(), { dots: true, readonly: true }) + '</div></section>';
+        },
+        moneyTotal: function () {
+            var n = S.accounts.length + S.investments.length;
+            return '<section class="ccard"><div class="ccard-head"><div><h2>Money</h2>' +
+                '<div class="sub">Across ' + n + ' accounts and holdings</div></div>' +
+                '<button class="btn small ghost" data-act="tab" data-tab="money">Open</button></div>' +
+                '<div class="money-total"><div class="big">' + money(base.total, S.settings.base) + ' <span>total</span></div>' +
+                '<div class="cur-rows">' + Object.keys(by).sort().map(function (c) {
+                    return '<div class="cur-row"><span>' + esc(c) + '</span><span>' + money(by[c], c) + '</span></div>';
+                }).join('') + '</div></div></section>';
+        }
+    };
+
+    var body = cards.filter(function (c) { return c.id !== 'rings'; }).map(function (c) {
+        var fn = R[c.id];
+        if (!fn) return '';
+        return '<div class="card-slot ' + c.size + '" data-card="' + c.id + '">' + fn() + '</div>';
+    }).join('');
+
+    if (!body) {
+        body = '<div class="empty" style="grid-column:1/-1"><b>Nothing on Today</b>Every card is hidden. Open Cards above to add the ones you want.</div>';
     }
 
-    html += '<section class="sec"><div class="sec-head"><div><h2>This month</h2>' +
-        '<div class="sub">' + MONTHS[now.getMonth()] + ' ' + now.getFullYear() + '</div></div>' +
-        '<button class="btn small ghost" data-act="tab" data-tab="month">Open</button></div>' +
-        '<div class="cal mini">' + calGrid(now.getFullYear(), now.getMonth(), { dots: true, readonly: true }) + '</div></section>';
-
-    html += '<section class="sec"><div class="sec-head"><div><h2>Money</h2><div class="sub">Across ' +
-        (S.accounts.length + S.investments.length) + ' accounts and holdings</div></div>' +
-        '<button class="btn small ghost" data-act="tab" data-tab="money">Open</button></div>' +
-        '<div class="money-total"><div class="big">' + money(base.total, S.settings.base) + ' <span>total</span></div>' +
-        '<div class="cur-rows">' + Object.keys(by).sort().map(function (c) {
-            return '<div class="cur-row"><span>' + esc(c) + '</span><span>' + money(by[c], c) + '</span></div>';
-        }).join('') + '</div></div></section>';
-
-    html += '</div><div style="height:12px"></div>';
+    html += '<div class="cards">' + body + '</div>';
+    html += '<div style="height:12px"></div>';
     return html;
 };
 
