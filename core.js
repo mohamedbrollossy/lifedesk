@@ -123,10 +123,15 @@ function subOrder(groupId) {
 /* the tabs inside Work: Tasks and Emails use their own records, the rest share one list */
 function workTabs() {
     var saved = S.settings.workTabs;
-    if (saved && saved.length) return saved;
+    if (saved && saved.length) {
+        /* Follow-ups was added after he may have arranged his own tabs: keep his order, add it once */
+        var has = saved.some(function (t) { return t.name === 'Follow-ups'; });
+        return has ? saved : saved.concat([{ name: 'Follow-ups', coll: 'followups' }]);
+    }
     return [
         { name: 'Tasks', coll: 'work' },
         { name: 'Emails', coll: 'followups' },
+        { name: 'Follow-ups', coll: 'followups' },
         { name: 'Meetings', coll: 'extra' },
         { name: 'Calls', coll: 'extra' }
     ];
