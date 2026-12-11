@@ -504,3 +504,91 @@ b, strong { font-weight: 600; }
 .ringbg { stroke: #f3efeb; }
 .ringfg { stroke-width: 5.5; }
 .ringbg { stroke-width: 5.5; }
+
+/* ---------- desktop / wide screens ---------- */
+@media (min-width: 900px) {
+    body { font-size: 15px; }
+    #app { max-width: 1180px; }
+
+    #top { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 20px; padding: 0 28px; }
+    .brand { padding: 14px 0 12px; flex: 0 0 auto; }
+    .brand-text { flex: 0 0 auto; }
+    .tabs { margin-left: auto; padding: 12px 0; overflow: visible; }
+    .subtabs { order: 5; flex: 1 1 100%; padding: 0 0 10px; }
+    .subtabs-tools { order: 6; padding-bottom: 10px; }
+
+    .today-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: stretch; margin: 24px 28px 0; }
+    .today-top .hero { margin: 0; padding: 26px 26px 24px; }
+    .today-top .hero h1 { font-size: 30px; }
+    .today-top .rings { margin-top: 0; padding: 0; grid-template-columns: 1fr; gap: 12px; }
+    .today-top .ringcard { display: flex; align-items: center; gap: 14px; text-align: left; padding: 10px 16px; }
+    .today-top .ringcard svg { width: 46px; height: 46px; flex: 0 0 auto; }
+    .today-top .ringcard b { margin-top: 0; font-size: 16px; }
+    .today-top .ringcard span { font-size: 11.5px; }
+
+    .grid { grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 0 28px; margin-top: 18px; }
+    .tile { padding: 16px 16px 18px; }
+    .tile .t-value { font-size: 24px; }
+
+    .dash { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 30px; align-items: start; margin: 0 28px; }
+    .dash .sec { padding: 24px 0 8px; }
+    .dash .sec-head h2 { font-size: 20px; }
+    .sec { padding: 24px 28px 8px; }
+
+    .sheet { align-items: center; padding: 28px; }
+    .sheet-panel { max-width: 580px; border-radius: 22px; max-height: 86vh; padding: 16px 24px 24px; box-shadow: var(--shadow-lg); }
+    .picker { align-items: center; padding: 28px; }
+    .picker-panel { max-width: 480px; border-radius: 22px; box-shadow: var(--shadow-lg); max-height: 80vh; }
+    .toast { bottom: 28px; }
+}
+
+@media (min-width: 1300px) {
+    #app { max-width: 1280px; }
+    .today-top .hero h1 { font-size: 32px; }
+    .grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* desktop: keep the mini month calendar compact */
+@media (min-width: 900px) {
+    .dash .cal.mini { padding: 14px 16px 16px; }
+    .dash .cal.mini .cal-day { min-height: 0; aspect-ratio: auto; height: 40px; border-radius: 10px; font-size: 12.5px; }
+    .dash .cal.mini .cal-dow { padding: 4px 0 6px; }
+    .dash .cal.mini .cal-day .dot { bottom: 4px; }
+    .dash .list .item { padding: 13px 16px; }
+    .dash .money-total { padding: 20px; }
+    .dash .money-total .big { font-size: 32px; }
+}
+
+/* desktop: header subtab row, charts, full month calendar */
+@media (min-width: 900px) {
+    .subtabs { flex: 1 1 auto; order: 5; }
+    .subtabs-tools { order: 6; flex: 0 0 auto; padding-bottom: 10px; }
+    .chart { max-width: 680px; }
+    .panel .chart { max-width: 680px; }
+    .cal:not(.mini) .cal-day { aspect-ratio: auto; height: 74px; border-radius: 12px; font-size: 13px; }
+    .cal:not(.mini) .cal-day .dot { bottom: 12px; }
+    .cal:not(.mini) .cal-dow { padding: 8px 0 10px; }
+    .list .item { padding: 14px 18px; }
+}
+
+/* tablet: four tiles across, compact mini calendar */
+@media (min-width: 620px) and (max-width: 899px) {
+    .grid { grid-template-columns: repeat(4, 1fr); }
+    .cal.mini .cal-day { min-height: 0; aspect-ratio: auto; height: 44px; font-size: 12px; }
+    .cal.mini .cal-dow { padding: 4px 0 6px; }
+    .cal.mini .cal-day .dot { bottom: 5px; }
+}
+
+@media (min-width: 900px) {
+    .subtabs { border-left: 1px solid var(--hair); padding-left: 18px; margin-left: 2px; }
+    .sheet-grab { display: none; }
+    .sheet-head { margin-top: 4px; }
+    .sec > .two { max-width: 560px; }
+}
+
+/* desktop: Self categories side by side */
+@media (min-width: 900px) {
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; align-items: start; margin: 0 28px; }
+    .cat-grid .sec { padding: 20px 0 8px; }
+    .cat-grid .sec:first-child { padding-top: 24px; }
+}
