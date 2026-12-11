@@ -262,8 +262,7 @@ a { color: var(--teal); }
 .head-actions .btn { flex: 1; }
 
 /* sub tabs */
-.subtabs { display: flex; gap: 6px; overflow-x: auto; padding: 0 12px 10px; scrollbar-width: none; }
-.subtabs::-webkit-scrollbar { display: none; }
+.subtabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
 .subtab { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--hair); background: transparent; color: var(--ink-2); font-size: 12.5px; }
 .subtab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
 .subtabs-tools { padding: 2px 16px 6px; display: flex; justify-content: flex-end; }
@@ -295,7 +294,8 @@ a { color: var(--teal); }
 .linklike.muted { color: var(--ink-2); font-weight: 500; }
 
 /* strip inside a section, like the Work tabs */
-.subtabs.inner { padding: 0 0 8px; }
+.subtabs.inner { padding: 0 0 8px; row-gap: 8px; }
+.subtabs.inner .subtab { padding: 6px 11px; }
 .subtabs.inner .subtab { font-size: 12.5px; }
 .tabcount { color: var(--ink-3); font-size: 11px; margin-left: 2px; }
 .subtab[aria-selected="true"] .tabcount { color: #cdc6c8; }
