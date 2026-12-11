@@ -77,6 +77,16 @@ var SCHEMA = {
             { k: 'note', t: 'textarea', l: 'What happened' }
         ]
     },
+    workExtra: {
+        title: 'Work item', fields: [
+            { k: 'title', t: 'text', l: 'What', req: true, ph: 'e.g. Call the client' },
+            { k: 'who', t: 'text', l: 'Who with', ph: 'Name or company' },
+            { k: 'date', t: 'date', l: 'Date' },
+            { k: 'time', t: 'time', l: 'Time' },
+            { k: 'status', t: 'select', l: 'Status', opts: ['Planned', 'Done', 'Cancelled'], def: 'Planned' },
+            { k: 'note', t: 'textarea', l: 'Notes' }
+        ]
+    },
     followups: {
         title: 'Follow-up', fields: [
             { k: 'subject', t: 'text', l: 'Thread or subject', req: true, ph: 'e.g. Invoice from the studio' },
@@ -393,6 +403,7 @@ function submitForm(ev) {
         return;
     }
     if (sheetColl === 'debts') data.settled = data.settled === 'Settled';
+    if (sheetColl === 'workExtra' && !sheetId && sheetPreset.tab) data.tab = sheetPreset.tab;
     if (sheetId) {
         var rec = findRecord(sheetColl, sheetId);
         if (rec) for (var k in data) rec[k] = data[k];
