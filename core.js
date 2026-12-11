@@ -100,8 +100,34 @@ function currentGroup() {
 function currentSub() {
     var g = currentGroup();
     var wanted = (S.settings.subs || {})[g.id];
-    for (var i = 0; i < g.subs.length; i++) if (g.subs[i].id === wanted) return wanted;
-    return g.subs[0].id;
+    var list = subOrder(g.id);
+    for (var i = 0; i < list.length; i++) if (list[i].id === wanted) return wanted;
+    return list[0].id;
+}
+
+/* the tabs inside a group, in the order he set, falling back to the built-in order */
+function subOrder(groupId) {
+    var g = groupById(groupId);
+    if (!g) return [];
+    var saved = (S.settings.subOrder || {})[groupId] || [];
+    var out = [];
+    saved.forEach(function (id) {
+        var hit = g.subs.filter(function (s) { return s.id === id; })[0];
+        if (hit && out.indexOf(hit) < 0) out.push(hit);
+    });
+    g.subs.forEach(function (s) { if (out.indexOf(s) < 0) out.push(s); });
+    return out;
+}
+
+function moveSubOrder(groupId, subId, dir) {
+    var list = subOrder(groupId).map(function (s) { return s.id; });
+    var i = list.indexOf(subId), j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return false;
+    var t = list[i]; list[i] = list[j]; list[j] = t;
+    if (!S.settings.subOrder) S.settings.subOrder = {};
+    S.settings.subOrder[groupId] = list;
+    saveState();
+    return true;
 }
 function setView(subId) {
     var g = groupOfSub(subId);
@@ -254,7 +280,26 @@ function catNames(scope) {
 }
 
 function devCats() {
-    return catScope('dev').filter(function (x) { return x && typeof x === 'object'; });
+    /* older saves kept plain names here, newer ones keep {name, subs}: accept both */
+    return catScope('dev').map(function (x) {
+        if (typeof x === 'string') return { name: x, subs: [] };
+        return x && x.name ? { name: x.name, subs: (x.subs || []).slice() } : null;
+    }).filter(function (x) { return x && x.name; });
+}
+
+/* which category a development item or time entry belongs to.
+   Old records were saved with a kind (often a sub-category name) and no cat. */
+function resolveDevCat(x) {
+    var cats = devCats();
+    var has = function (n) { return cats.some(function (c) { return c.name === n; }); };
+    var name = x && x.cat ? x.cat : '';
+    if (name && has(name)) return name;
+    var kind = (x && (x.kind || x.sub)) || '';
+    if (kind && has(kind)) return kind;
+    for (var i = 0; i < cats.length; i++) {
+        if ((cats[i].subs || []).indexOf(kind) >= 0) return cats[i].name;
+    }
+    return name || (cats[0] ? cats[0].name : '');
 }
 
 function subsOf(catName) {
@@ -447,10 +492,10 @@ function lastWeeks(n) {
     return out;
 }
 function sessionsOfCat(cat) {
-    return S.sessions.filter(function (x) { return (x.cat || x.kind || firstDevCat()) === cat; });
+    return S.sessions.filter(function (x) { return resolveDevCat(x) === cat; });
 }
 function devOfCat(cat) {
-    return S.dev.filter(function (x) { return (x.cat || x.kind || firstDevCat()) === cat; });
+    return S.dev.filter(function (x) { return resolveDevCat(x) === cat; });
 }
 function minutesBetween(list, from, to) {
     var t = 0;
