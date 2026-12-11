@@ -290,10 +290,12 @@ function handleAction(el, ev) {
         S.settings.calY = y; S.settings.calM = m;
         saveState();
         render();
-    } else if (act === 'auth-in') {
-        doSignIn();
-    } else if (act === 'auth-up') {
-        doSignUp();
+    } else if (act === 'auth-submit') {
+        authSubmit();
+    } else if (act === 'auth-mode') {
+        setAuthMode(el.getAttribute('data-mode'));
+    } else if (act === 'auth-google') {
+        signInWithGoogle();
     } else if (act === 'auth-skip') {
         SYNC.skipped = true;
         render();
@@ -401,8 +403,19 @@ window.onerror = function (message) {
 function boot() {
     SYNC.session = loadSession();
     if (!SYNC.session && !SYNC.skipped) {
-        try { renderAuth(); } catch (e) { showCrash(e && e.message ? e.message : String(e)); }
-        return;
+        var cameBack = false;
+        try { if (typeof consumeAuthReturn === 'function') cameBack = consumeAuthReturn(location.href); } catch (e) { }
+        /* on the phone the browser hands the tokens back through the app link */
+        if (!cameBack && window.Android && Android.takePendingAuth) {
+            try {
+                var pend = Android.takePendingAuth();
+                if (pend && typeof consumeAuthReturn === 'function') cameBack = consumeAuthReturn(pend);
+            } catch (e) { }
+        }
+        if (!cameBack) {
+            try { renderAuth(); } catch (e) { showCrash(e && e.message ? e.message : String(e)); }
+            return;
+        }
     }
     try {
         render();
@@ -417,7 +430,7 @@ function boot() {
 
 boot();
 
-/* the web copy keeps its own files so it opens with no connection */
+/* offline copy for the browser */
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
         navigator.serviceWorker.register('sw.js').catch(function () { });
