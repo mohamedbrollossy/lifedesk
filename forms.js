@@ -93,6 +93,8 @@ var SCHEMA = {
             { k: 'who', t: 'text', l: 'Who', ph: 'Name or address' },
             { k: 'need', t: 'text', l: 'What is needed', ph: 'e.g. Send the signed copy' },
             { k: 'due', t: 'date', l: 'Follow up by' },
+            { k: 'since', t: 'date', l: 'Waiting since' },
+            { k: 'chased', t: 'date', l: 'Last chased' },
             { k: 'status', t: 'select', l: 'Status', opts: ['Waiting on me', 'Waiting on them', 'Done'], def: 'Waiting on me' }
         ]
     },
