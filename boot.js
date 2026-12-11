@@ -46,7 +46,7 @@ function openSettings() {
         '<div style="height:8px"></div><button class="btn block" data-act="copy-backup">Copy backup text</button>' +
         '<div style="height:8px"></div><button class="btn block" data-act="open-restore">Restore from backup</button>' +
         '<div class="eyebrow" style="margin:20px 0 8px">About</div>' +
-        '<div class="note-box">Life Desk 1.2.1 (build 5). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
+        '<div class="note-box">Life Desk 1.3.4 (build 10). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
         '</div>';
     sheet.hidden = false;
     setBackHandled(true);
@@ -68,6 +68,30 @@ function saveSettings(ev) {
     closeSheet();
     render();
     toast('Settings saved');
+}
+
+/* ---------- order of the tabs inside a group ---------- */
+
+function openSubOrder() {
+    var g = currentGroup();
+    var list = subOrder(g.id);
+    var sheet = document.getElementById('sheet');
+    sheet.innerHTML = '<div class="sheet-back" data-act="close-sheet"></div>' +
+        '<div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Order of the tabs">' +
+        '<div class="sheet-grab"></div>' +
+        '<div class="sheet-head"><h2>Order of the ' + esc(g.label) + ' tabs</h2>' +
+        '<button class="icon-btn" data-act="close-sheet" aria-label="Close">&#10005;</button></div>' +
+        '<div class="note-box" style="margin-bottom:12px">Move any tab up or down. The first one is what opens when you tap ' + esc(g.label) + '.</div>' +
+        list.map(function (x, i) {
+            return '<div class="catrow"><div class="catrow-head"><span class="catname">' + (i + 1) + '. ' + esc(x.label) + '</span>' +
+                '<span class="chips">' +
+                '<button type="button" class="icon-btn" data-act="sub-up" data-sub="' + x.id + '" aria-label="Move ' + esc(x.label) + ' up">&#8593;</button>' +
+                '<button type="button" class="icon-btn" data-act="sub-down" data-sub="' + x.id + '" aria-label="Move ' + esc(x.label) + ' down">&#8595;</button>' +
+                '</span></div></div>';
+        }).join('') +
+        '<div class="sheet-actions"><button class="btn primary" data-act="close-sheet">Done</button></div></div>';
+    sheet.hidden = false;
+    setBackHandled(true);
 }
 
 /* ---------- backup sheets ---------- */
@@ -290,6 +314,12 @@ function handleAction(el, ev) {
         S.settings.calY = y; S.settings.calM = m;
         saveState();
         render();
+    } else if (act === 'reorder-subs') {
+        openSubOrder();
+    } else if (act === 'sub-up' || act === 'sub-down') {
+        moveSubOrder(currentGroup().id, el.getAttribute('data-sub'), act === 'sub-up' ? -1 : 1);
+        render();
+        openSubOrder();
     } else if (act === 'auth-submit') {
         authSubmit();
     } else if (act === 'auth-mode') {
@@ -380,8 +410,25 @@ window.__handleBack = function () {
     if (picker && !picker.hidden) { closePicker(); return true; }
     var sheet = document.getElementById('sheet');
     if (sheet && !sheet.hidden) { closeSheet(); return true; }
+    /* anywhere other than Today, back goes home */
+    if (typeof setView === 'function' && (S.settings.tab || 'today') !== 'today') {
+        setView('today');
+        window.scrollTo(0, 0);
+        return true;
+    }
     return false;
 };
+
+/* old development entries were saved with a kind and no category, which hid them */
+function migrateDevCats() {
+    var changed = false;
+    S.dev.forEach(function (x) { if (!x.cat) { var c = resolveDevCat(x); if (c) { x.cat = c; changed = true; } } });
+    S.sessions.forEach(function (x) { if (!x.cat) { var c = resolveDevCat(x); if (c) { x.cat = c; changed = true; } } });
+    if (changed) {
+        saveState();
+        if (typeof queuePush === 'function') queuePush();
+    }
+}
 
 /* ---------- boot ---------- */
 
@@ -401,6 +448,7 @@ window.onerror = function (message) {
 };
 
 function boot() {
+    try { migrateDevCats(); } catch (e) { }
     SYNC.session = loadSession();
     if (!SYNC.session && !SYNC.skipped) {
         var cameBack = false;
