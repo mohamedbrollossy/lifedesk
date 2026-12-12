@@ -208,6 +208,13 @@ function pullAll() {
     return activeToken().then(function (tok) {
         return api('GET', '/rest/v1/lifedesk_items?select=section,id,data,deleted,updated_at', null, { token: tok });
     }).then(function (rows) {
+        /* what the account itself holds, before the local copy is merged in: this is what
+           decides whether the starter checks may be added at all */
+        var remoteWird = 0;
+        (rows || []).forEach(function (r) {
+            if (r.section === 'wird' && !r.deleted) remoteWird++;
+        });
+        SYNC.remoteWird = remoteWird;
         applyRows(rows || []);
         saveLocal();
         SYNC.status = 'idle';
@@ -244,7 +251,12 @@ function syncNow(silent) {
     if (!silent) paintSyncBar();
     return pullAll().then(function () {
         try { if (typeof wirdDedupe === 'function' && wirdDedupe()) saveLocal(); } catch (e) { }
-        try { if (!(S.wird || []).length && typeof seedWird === 'function' && seedWird()) saveLocal(); } catch (e) { }
+        /* starters go in only when the account has answered and both sides are empty:
+           a restore that brings rows back can never trigger this again */
+        try {
+            var hasWird = (S.wird || []).length > 0 || (SYNC.remoteWird || 0) > 0;
+            if (!hasWird && typeof seedWird === 'function' && seedWird()) saveLocal();
+        } catch (e) { }
         return pushAll();
     }).then(function () {
         syncing = false;

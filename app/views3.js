@@ -274,6 +274,9 @@ function wirdHistoryRow(x) {
 function seedWird() {
     if (!Array.isArray(S.wird)) S.wird = [];
     if (S.settings.wirdSeeded) return false;
+    /* never add the starters when the account already holds checks: a backup restore or a
+       second device that brings rows back must not leave a second copy behind */
+    if (typeof SYNC !== 'undefined' && (SYNC.remoteWird || 0) > 0) return false;
     if (!S.wird.length) {
         S.wird = [
             { id: uid('wird'), name: 'الصلاة', period: 'daily', done: {} },

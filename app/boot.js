@@ -46,7 +46,7 @@ function openSettings() {
         '<div style="height:8px"></div><button class="btn block" data-act="copy-backup">Copy backup text</button>' +
         '<div style="height:8px"></div><button class="btn block" data-act="open-restore">Restore from backup</button>' +
         '<div class="eyebrow" style="margin:20px 0 8px">About</div>' +
-        '<div class="note-box">Life Desk 1.5.13 (build 38). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
+        '<div class="note-box">Life Desk 1.5.14 (build 39). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
         '</div>';
     sheet.hidden = false;
     setBackHandled(true);
@@ -492,6 +492,7 @@ function openRestore() {
 function doRestore() {
     var ta = document.getElementById('restore-text');
     var err = restoreJson(ta.value || '');
+    try { if (typeof wirdDedupe === 'function') wirdDedupe(); } catch (e) { }
     if (err) { toast(err); return; }
     closeSheet();
     render();
@@ -553,6 +554,7 @@ window.__backupSaved = function (path) { toast('Saved to ' + path); };
 window.__backupFailed = function (why) { toast('Could not save: ' + why); };
 window.__importBackup = function (text) {
     var err = restoreJson(String(text || ''));
+    try { if (typeof wirdDedupe === 'function') wirdDedupe(); } catch (e) { }
     if (err) { toast(err); return; }
     render();
     toast('Backup restored');
@@ -888,6 +890,15 @@ function showCrash(msg) {
     }
     box.textContent = 'Something went wrong in the app: ' + msg;
 }
+
+/* a backup restore, or a second device, can drop a duplicate into the list while the
+   app is open: merging again on every return to the foreground keeps it at one row */
+document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    try {
+        if (typeof wirdDedupe === 'function' && wirdDedupe()) { saveLocal(); render(); }
+    } catch (e) { }
+});
 
 window.onerror = function (message) {
     showCrash(String(message || 'unknown error'));
