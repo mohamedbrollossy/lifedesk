@@ -46,7 +46,7 @@ function openSettings() {
         '<div style="height:8px"></div><button class="btn block" data-act="copy-backup">Copy backup text</button>' +
         '<div style="height:8px"></div><button class="btn block" data-act="open-restore">Restore from backup</button>' +
         '<div class="eyebrow" style="margin:20px 0 8px">About</div>' +
-        '<div class="note-box">Life Desk 1.5.1 (build 26). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
+        '<div class="note-box">Life Desk 1.5.2 (build 27). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
         '</div>';
     sheet.hidden = false;
     setBackHandled(true);
@@ -162,7 +162,19 @@ function wirdSave() {
         rec.name = name;
         rec.period = WIRD_PERIOD;
     } else {
-        S.wird.push({ id: uid('wird'), name: name, period: WIRD_PERIOD, done: {}, since: today() });
+        /* never add the same name twice in the same period */
+        var twin = null;
+        S.wird.forEach(function (x) {
+            if (wirdNorm(x.name) === wirdNorm(name) && (x.period || 'daily') === WIRD_PERIOD) twin = x;
+        });
+        if (twin) {
+            twin.name = name;
+            closeSheet();
+            render();
+            toast('البند موجود بالفعل');
+            return;
+        }
+        S.wird.push({ id: uid('wird'), name: name, period: WIRD_PERIOD, done: {}, since: today(), at: new Date().toISOString() });
     }
     saveState();
     closeSheet();
@@ -177,6 +189,59 @@ function wirdMigrate() {
         if (!x.since) { x.since = wirdSince(x); changed = true; }
     });
     if (changed) saveState();
+}
+
+/* names compare without Arabic diacritics or letter variants */
+function wirdNorm(s) {
+    return String(s || '')
+        .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+        .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+        .replace(/\u0649/g, '\u064A')
+        .replace(/\u0629/g, '\u0647')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+/* the same check added twice (a fresh install that seeded before signing in,
+   or a second device) is merged into one: history is kept, never dropped */
+function wirdDedupe() {
+    if (!Array.isArray(S.wird) || S.wird.length < 2) return false;
+    var groups = {}, order = [], changed = false;
+    S.wird.forEach(function (x) {
+        var k = wirdNorm(x.name) + '|' + (x.period || 'daily');
+        if (!groups[k]) { groups[k] = []; order.push(k); }
+        groups[k].push(x);
+    });
+    var out = [];
+    order.forEach(function (k) {
+        var list = groups[k];
+        if (list.length === 1) { out.push(list[0]); return; }
+        /* the survivor is chosen the same way on every device, so two phones
+           never delete each other's copy */
+        list.sort(function (a, b) { return String(a.id) < String(b.id) ? -1 : 1; });
+        var keep = list[0];
+        keep.done = keep.done || {};
+        var since = '';
+        list.forEach(function (x) {
+            var d = x.done || {};
+            Object.keys(d).forEach(function (key) { if (!keep.done[key]) keep.done[key] = 1; });
+            var s1 = wirdSince(x);
+            if (s1 && (!since || s1 < since)) since = s1;
+        });
+        if (since && (!keep.since || since < keep.since)) keep.since = since;
+        if (!keep.at) {
+            for (var i = 1; i < list.length; i++) if (list[i].at) { keep.at = list[i].at; break; }
+        }
+        if (!S.settings.deleted) S.settings.deleted = {};
+        for (var j = 1; j < list.length; j++) S.settings.deleted['wird/' + list[j].id] = 1;
+        out.push(keep);
+        changed = true;
+    });
+    if (changed) {
+        S.wird = out;
+        saveState();
+    }
+    return changed;
 }
 
 function wirdToggle(id) {
@@ -194,6 +259,8 @@ function wirdToggle(id) {
 
 function wirdDelete(id) {
     S.wird = (S.wird || []).filter(function (x) { return x.id !== id; });
+    if (!S.settings.deleted) S.settings.deleted = {};
+    S.settings.deleted['wird/' + id] = 1;
     saveState();
     closeSheet();
     render();
@@ -815,8 +882,9 @@ window.onerror = function (message) {
 
 function boot() {
     try { migrateDevCats(); } catch (e) { }
-    try { if (seedWird()) saveState(); } catch (e) { }
     SYNC.session = loadSession();
+    try { if (typeof wirdDedupe === 'function') wirdDedupe(); } catch (e) { }
+    try { if (typeof wirdMigrate === 'function') wirdMigrate(); } catch (e) { }
     if (!SYNC.session && !SYNC.skipped) {
         var cameBack = false;
         try { if (typeof consumeAuthReturn === 'function') cameBack = consumeAuthReturn(location.href); } catch (e) { }
@@ -839,7 +907,6 @@ function boot() {
         return;
     }
     try { syncReminders(); } catch (e) { }
-    try { if (typeof wirdMigrate === 'function') wirdMigrate(); } catch (e) { }
     try { if (typeof pushWidgets === 'function') pushWidgets(); } catch (e) { }
     try { if (typeof window.__checkWidgetActions === 'function') window.__checkWidgetActions(); } catch (e) { }
     try { if (S.reminders.some(function (r) { return !r.done; })) askNotificationPermission(); } catch (e) { }
