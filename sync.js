@@ -13,7 +13,7 @@ var SYNC = {
 
 var SYNC_SECTIONS = ['goals', 'events', 'dev', 'work', 'accounts', 'investments', 'snapshots',
     'habits', 'log', 'followups', 'reminders', 'debts', 'expenses', 'sessions', 'workExtra', 'wird'];
-var SETTINGS_KEYS = ['name', 'base', 'rates', 'subOrder', 'workTabs', 'wirdName'];
+var SETTINGS_KEYS = ['name', 'base', 'rates', 'subOrder', 'workTabs', 'wirdName', 'wirdSeeded'];
 
 /* ---------- session storage ---------- */
 
@@ -242,7 +242,11 @@ function syncNow(silent) {
     syncing = true;
     SYNC.status = 'syncing';
     if (!silent) paintSyncBar();
-    return pullAll().then(pushAll).then(function () {
+    return pullAll().then(function () {
+        try { if (typeof wirdDedupe === 'function' && wirdDedupe()) saveLocal(); } catch (e) { }
+        try { if (!(S.wird || []).length && typeof seedWird === 'function' && seedWird()) saveLocal(); } catch (e) { }
+        return pushAll();
+    }).then(function () {
         syncing = false;
         if (syncAgain) { syncAgain = false; return syncNow(true); }
         render();
