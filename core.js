@@ -95,6 +95,8 @@ function widgetSnapshot() {
         var by = totals();
         var base = toBase(by);
         var rems = (typeof upcomingReminders === 'function') ? upcomingReminders(1) : [];
+        var remAll = (typeof upcomingReminders === 'function') ? upcomingReminders() : [];
+        var remNext = remAll.length ? remAll[0] : null;
         var items = (S.wird || []).map(function (x) {
             return { id: x.id, name: x.name, period: x.period || 'daily', done: wirdIsDone(x) };
         });
@@ -112,6 +114,9 @@ function widgetSnapshot() {
             nextAt: rems.length ? shortDate(iso(new Date(rems[0].at))) + ', ' +
                 new Date(rems[0].at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '',
             events: eventsOn(t).length,
+            remCount: remAll.length,
+            remNext: remNext ? remNext.title : '',
+            remAt: remNext ? new Date(remNext.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '',
             wirdName: wirdName(),
             wirdDone: done,
             wirdTotal: items.length,
