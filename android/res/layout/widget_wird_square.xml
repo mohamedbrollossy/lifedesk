@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «وِرد» as a small square: one mark only. A check when everything is ticked,
+     otherwise the number still missing. No word, no bar. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wird_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="@drawable/w_glass_100"
+    android:padding="6dp">
+
+    <TextView
+        android:id="@+id/wird_small_count"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="2"
+        android:textColor="#DCDEDD"
+        android:textSize="20sp"
+        android:includeFontPadding="false"
+        android:maxLines="1" />
+</FrameLayout>

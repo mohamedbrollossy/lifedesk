@@ -1,0 +1,11 @@
+# build output and local only
+build/
+android/assets/
+keys/
+tmp/
+test/
+shots/
+web.zip
+.github-token
+.netlify-token
+.DS_Store

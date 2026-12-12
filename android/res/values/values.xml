@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Life Desk</string>
+    <color name="ground">#FFF6F3F1</color>
+    <color name="ink">#FF231F21</color>
+</resources>

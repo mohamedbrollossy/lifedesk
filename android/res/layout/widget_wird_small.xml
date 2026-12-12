@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «وِرد» shrunk to a strip: the wordmark and the count read as one line, centred together -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wird_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="@drawable/w_glass_100"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/wird_word"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:fontFamily="@font/wird_word"
+            android:text="وِرد"
+            android:textColor="#DCDEDD"
+            android:textSize="13sp"
+            android:includeFontPadding="false"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/wird_small_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="4 من 4"
+            android:textColor="#DCDEDD"
+            android:textSize="13sp"
+            android:maxLines="1" />
+    </LinearLayout>
+</FrameLayout>

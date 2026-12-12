@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/quick_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/w_quick_bg"
+    android:padding="8dp">
+
+    <LinearLayout android:id="@+id/quick_task" style="@style/TQuickBtn">
+        <ImageView style="@style/TQuickIcon" android:src="@drawable/ic_list_plus" />
+        <TextView style="@style/TQuickLabel" android:text="Task" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/quick_reminder" style="@style/TQuickBtn">
+        <ImageView style="@style/TQuickIcon" android:src="@drawable/ic_bell_plus" />
+        <TextView style="@style/TQuickLabel" android:text="Reminder" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/quick_expense" style="@style/TQuickBtn">
+        <ImageView style="@style/TQuickIcon" android:src="@drawable/ic_receipt" />
+        <TextView style="@style/TQuickLabel" android:text="Expense" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/quick_event" style="@style/TQuickBtn">
+        <ImageView style="@style/TQuickIcon" android:src="@drawable/ic_calendar_plus" />
+        <TextView style="@style/TQuickLabel" android:text="Event" />
+    </LinearLayout>
+</LinearLayout>

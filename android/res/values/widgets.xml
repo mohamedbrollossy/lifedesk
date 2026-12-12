@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_ink">#FF231F21</color>
+    <color name="w_ink2">#FF5F5A56</color>
+    <color name="w_ink3">#FF8A8480</color>
+    <color name="w_teal">#FF2F6F62</color>
+    <color name="w_white">#FFFFFFFF</color>
+
+    <color name="t_ink">#FF1C2A22</color>
+    <color name="t_ink2">#FF5C7263</color>
+    <color name="t_green">#FF2F5B41</color>
+    <color name="t_green_dark">#FF3E7A57</color>
+    <color name="t_sand_ink">#FF3A2C1E</color>
+    <color name="t_sand_sub">#FF8A7460</color>
+    <color name="t_blue">#FF2C4A72</color>
+    <color name="t_blue_sub">#FF5A6E8C</color>
+
+    <string name="widget_today_label">Today</string>
+    <string name="widget_today_desc">Your headline numbers for today</string>
+    <string name="widget_wird_label">وِرد</string>
+    <string name="widget_wird_desc">Tick your daily worship from the home screen</string>
+    <string name="widget_rem_label">Reminders</string>
+    <string name="widget_rem_desc">What is due next, in the same pill as the rest</string>
+    <string name="widget_quick_label">Quick add</string>
+    <string name="widget_quick_desc">Add a task, reminder, expense or event</string>
+
+    <style name="TWirdRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">@drawable/w_row</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:minHeight">26dp</item>
+    </style>
+
+    <style name="TWirdIcon">
+        <item name="android:layout_width">16dp</item>
+        <item name="android:layout_height">16dp</item>
+        <item name="android:tint">@color/t_sand_sub</item>
+    </style>
+
+    <style name="TWirdName">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/t_sand_ink</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TWirdTick">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:background">@drawable/w_tick_off</item>
+    </style>
+
+    <style name="TQuickBtn">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">3dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/w_qbtn</item>
+    </style>
+
+    <style name="TQuickIcon">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:tint">@color/t_blue</item>
+    </style>
+
+    <style name="TQuickLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/t_blue</item>
+        <item name="android:maxLines">1</item>
+    </style>
+</resources>

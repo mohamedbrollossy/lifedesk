@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wird_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:background="@drawable/w_wird_bg"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="6dp">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_moon_star"
+            android:tint="@color/t_sand_ink" />
+
+        <TextView
+            android:id="@+id/wird_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="7dp"
+            android:text="وِرد"
+            android:textColor="@color/t_sand_ink"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/wird_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="@color/t_sand_sub"
+            android:textSize="10sp"
+            android:maxLines="1" />
+
+        <ImageView
+            android:id="@+id/wird_gear"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="8dp"
+            android:src="@drawable/ic_sliders_horizontal"
+            android:tint="@color/t_sand_sub"
+            android:contentDescription="Settings" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/wird_row_1" style="@style/TWirdRow">
+        <ImageView android:id="@+id/wird_icon_1" style="@style/TWirdIcon" />
+        <TextView android:id="@+id/wird_name_1" style="@style/TWirdName" />
+        <ImageView android:id="@+id/wird_tick_1" style="@style/TWirdTick" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/wird_row_2" style="@style/TWirdRow">
+        <ImageView android:id="@+id/wird_icon_2" style="@style/TWirdIcon" />
+        <TextView android:id="@+id/wird_name_2" style="@style/TWirdName" />
+        <ImageView android:id="@+id/wird_tick_2" style="@style/TWirdTick" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/wird_row_3" style="@style/TWirdRow">
+        <ImageView android:id="@+id/wird_icon_3" style="@style/TWirdIcon" />
+        <TextView android:id="@+id/wird_name_3" style="@style/TWirdName" />
+        <ImageView android:id="@+id/wird_tick_3" style="@style/TWirdTick" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/wird_row_4" style="@style/TWirdRow">
+        <ImageView android:id="@+id/wird_icon_4" style="@style/TWirdIcon" />
+        <TextView android:id="@+id/wird_name_4" style="@style/TWirdName" />
+        <ImageView android:id="@+id/wird_tick_4" style="@style/TWirdTick" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/wird_row_5" style="@style/TWirdRow">
+        <ImageView android:id="@+id/wird_icon_5" style="@style/TWirdIcon" />
+        <TextView android:id="@+id/wird_name_5" style="@style/TWirdName" />
+        <ImageView android:id="@+id/wird_tick_5" style="@style/TWirdTick" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/wird_row_6" style="@style/TWirdRow">
+        <ImageView android:id="@+id/wird_icon_6" style="@style/TWirdIcon" />
+        <TextView android:id="@+id/wird_name_6" style="@style/TWirdName" />
+        <ImageView android:id="@+id/wird_tick_6" style="@style/TWirdTick" />
+    </LinearLayout>
+</LinearLayout>
