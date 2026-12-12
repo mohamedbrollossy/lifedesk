@@ -37,6 +37,8 @@
             android:text="4 من 4"
             android:textColor="#DCDEDD"
             android:textSize="13sp"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:fontFamily="@font/w_num"
+            />
     </LinearLayout>
 </FrameLayout>
