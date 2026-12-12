@@ -46,7 +46,7 @@ function openSettings() {
         '<div style="height:8px"></div><button class="btn block" data-act="copy-backup">Copy backup text</button>' +
         '<div style="height:8px"></div><button class="btn block" data-act="open-restore">Restore from backup</button>' +
         '<div class="eyebrow" style="margin:20px 0 8px">About</div>' +
-        '<div class="note-box">Life Desk 1.5.12 (build 37). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
+        '<div class="note-box">Life Desk 1.5.13 (build 38). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
         '</div>';
     sheet.hidden = false;
     setBackHandled(true);
@@ -254,8 +254,7 @@ function wirdToggle(id) {
     if (was) delete x.done[k]; else x.done[k] = 1;
     saveState();
     render();
-    /* clearing a tick stays silent: the box going empty is the whole feedback */
-    if (!was) toast('تم');
+    toast(was ? 'اتشال التيك' : 'تم');
 }
 
 function wirdDelete(id) {
