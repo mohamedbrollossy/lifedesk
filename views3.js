@@ -80,6 +80,8 @@ VIEWS.expenses = function () {
 
 /* ---------- وِرد: الورد اليومي (Arabic, inside Self) ---------- */
 
+var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
 var WIRD_PERIODS = [
     { id: 'daily', label: 'يومي', every: 'كل يوم' },
     { id: 'weekly', label: 'أسبوعي', every: 'كل أسبوع' },
@@ -107,7 +109,116 @@ function wirdKey(period) {
     return iso(d);
 }
 
+/* the period this check is being counted in right now, in Arabic */
+function wirdNowLabel(p) {
+    var d = new Date();
+    if (p === 'weekly') return 'هذا الأسبوع';
+    if (p === 'monthly') return AR_MONTHS[d.getMonth()];
+    if (p === 'yearly') return String(d.getFullYear());
+    return '';
+}
+
 function wirdIsDone(x) { return !!(x && x.done && x.done[wirdKey(x.period || 'daily')]); }
+
+/* when this check started: set on creation, or the earliest tick already recorded */
+function wirdSince(x) {
+    if (x && x.since) return x.since;
+    var keys = Object.keys((x && x.done) || {}).filter(function (k) { return k.length === 10; }).sort();
+    return keys.length ? keys[0] : today();
+}
+
+function wirdMonday(d) {
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    t.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+    return t;
+}
+
+/* one entry per period, oldest first: done | missed | current | before */
+function wirdUnits(x, n) {
+    var p = (x && x.period) || 'daily';
+    var done = (x && x.done) || {};
+    var start = wirdSince(x);
+    var sd = new Date(start + 'T12:00:00');
+    var now = new Date();
+    var out = [];
+    var i, d, key, state;
+
+    if (p === 'daily') {
+        for (i = n - 1; i >= 0; i--) {
+            d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            d.setDate(d.getDate() - i);
+            key = iso(d);
+            if (key < start) state = 'before';
+            else if (done[key]) state = 'done';
+            else state = i === 0 ? 'current' : 'missed';
+            out.push({ key: key, label: shortDate(key), state: state });
+        }
+        return out;
+    }
+
+    if (p === 'weekly') {
+        var startMon = iso(wirdMonday(sd));
+        for (i = n - 1; i >= 0; i--) {
+            d = wirdMonday(now);
+            d.setDate(d.getDate() - i * 7);
+            key = 'w' + iso(d);
+            if (iso(d) < startMon) state = 'before';
+            else if (done[key]) state = 'done';
+            else state = i === 0 ? 'current' : 'missed';
+            out.push({ key: key, label: shortDate(iso(d)), state: state });
+        }
+        return out;
+    }
+
+    if (p === 'monthly') {
+        var startM = sd.getFullYear() * 12 + sd.getMonth();
+        for (i = n - 1; i >= 0; i--) {
+            d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            key = 'm' + d.getFullYear() + '-' + (d.getMonth() + 1);
+            if (d.getFullYear() * 12 + d.getMonth() < startM) state = 'before';
+            else if (done[key]) state = 'done';
+            else state = i === 0 ? 'current' : 'missed';
+            out.push({ key: key, label: MONTHS[d.getMonth()].slice(0, 3), state: state });
+        }
+        return out;
+    }
+
+    for (i = n - 1; i >= 0; i--) {
+        var y = now.getFullYear() - i;
+        key = 'y' + y;
+        if (y < sd.getFullYear()) state = 'before';
+        else if (done[key]) state = 'done';
+        else state = i === 0 ? 'current' : 'missed';
+        out.push({ key: key, label: String(y), state: state });
+    }
+    return out;
+}
+
+function wirdUnitCount(p) {
+    if (p === 'weekly') return 12;
+    if (p === 'monthly') return 6;
+    if (p === 'yearly') return 3;
+    return 30;
+}
+
+function wirdHistoryRow(x) {
+    var p = x.period || 'daily';
+    var units = wirdUnits(x, wirdUnitCount(p));
+    var missed = units.filter(function (u) { return u.state === 'missed'; }).length;
+    var counted = units.filter(function (u) { return u.state !== 'before'; }).length;
+    var cells = units.map(function (u) {
+        var word = u.state === 'done' ? 'تم' : (u.state === 'missed' ? 'لم يتم' : (u.state === 'current' ? 'لم ينتهِ بعد' : 'قبل الإضافة'));
+        return '<button class="wh-cell ' + u.state + '" data-act="wird-cell" data-t="' +
+            esc(u.label + ' — ' + word) + '" aria-label="' + esc(u.label + ' ' + word) + '"></button>';
+    }).join('');
+    var note = !counted ? 'لسه مفيش سجل' : (missed ? missed + ' لم يتم من ' + counted : 'كله تم');
+    var span = p === 'weekly' ? 'آخر ١٢ أسبوع' : (p === 'monthly' ? 'آخر ٦ أشهر' : (p === 'yearly' ? 'آخر ٣ سنوات' : 'آخر ٣٠ يوم'));
+    return '<div class="wh-row">' +
+        '<div class="wh-head"><b>' + esc(x.name) + '</b>' +
+        '<span class="wh-miss"><i>' + span + '</i> &middot; ' + note + '</span></div>' +
+        '<div class="wh-cells" dir="ltr">' + cells + '</div></div>';
+}
+
 
 function seedWird() {
     if (!Array.isArray(S.wird)) S.wird = [];
@@ -154,11 +265,20 @@ VIEWS.wird = function () {
                 return '<div class="item wird-row">' +
                     '<span class="tick ' + (done ? 'on' : '') + '" data-act="wird-toggle" data-id="' + x.id + '" role="button" aria-label="تم">&#10003;</span>' +
                     '<span class="grow" data-act="wird-edit" data-id="' + x.id + '"><b>' + esc(x.name) + '</b>' +
-                    '<div class="sub">' + esc(p.every) + '</div></span>' +
+                    '<div class="sub">' + esc(p.every) + (wirdNowLabel(p.id) ? ' &middot; ' + esc(wirdNowLabel(p.id)) : '') + '</div></span>' +
                     '<button class="btn small ghost" data-act="wird-edit" data-id="' + x.id + '">تعديل</button>' +
                     '</div>';
             }).join('') + '</div>';
     });
+
+    html += '<div class="wird-hist">' +
+        '<div class="wh-title">السجل <span>كل مربع فترة — الأحمر يوم لم تُكمله</span></div>' +
+        items.map(wirdHistoryRow).join('') +
+        '<div class="wh-legend" dir="ltr">' +
+        '<span class="wh-cell done"></span><span class="wh-lg">تم</span>' +
+        '<span class="wh-cell missed"></span><span class="wh-lg">لم يتم</span>' +
+        '<span class="wh-cell current"></span><span class="wh-lg">لم ينتهِ</span>' +
+        '</div></div>';
 
     return html + '</section>';
 };
