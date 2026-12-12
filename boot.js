@@ -46,7 +46,7 @@ function openSettings() {
         '<div style="height:8px"></div><button class="btn block" data-act="copy-backup">Copy backup text</button>' +
         '<div style="height:8px"></div><button class="btn block" data-act="open-restore">Restore from backup</button>' +
         '<div class="eyebrow" style="margin:20px 0 8px">About</div>' +
-        '<div class="note-box">Life Desk 1.4.9 (build 24). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
+        '<div class="note-box">Life Desk 1.5.0 (build 25). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
         '</div>';
     sheet.hidden = false;
     setBackHandled(true);
@@ -162,7 +162,7 @@ function wirdSave() {
         rec.name = name;
         rec.period = WIRD_PERIOD;
     } else {
-        S.wird.push({ id: uid('wird'), name: name, period: WIRD_PERIOD, done: {} });
+        S.wird.push({ id: uid('wird'), name: name, period: WIRD_PERIOD, done: {}, since: today() });
     }
     saveState();
     closeSheet();
@@ -170,14 +170,26 @@ function wirdSave() {
     toast(rec ? 'تم التعديل' : 'تمت الإضافة');
 }
 
+function wirdMigrate() {
+    if (!Array.isArray(S.wird)) return;
+    var changed = false;
+    S.wird.forEach(function (x) {
+        if (!x.since) { x.since = wirdSince(x); changed = true; }
+    });
+    if (changed) saveState();
+}
+
 function wirdToggle(id) {
     var x = wirdFind(id);
     if (!x) return;
     if (!x.done) x.done = {};
+    if (!x.since) x.since = today();
     var k = wirdKey(x.period || 'daily');
-    if (x.done[k]) delete x.done[k]; else x.done[k] = 1;
+    var was = !!x.done[k];
+    if (was) delete x.done[k]; else x.done[k] = 1;
     saveState();
     render();
+    toast(was ? 'اتشال التيك' : 'تم');
 }
 
 function wirdDelete(id) {
@@ -639,6 +651,8 @@ function handleAction(el, ev) {
         wirdSave();
     } else if (act === 'wird-del') {
         wirdDelete(el.getAttribute('data-id'));
+    } else if (act === 'wird-cell') {
+        toast(el.getAttribute('data-t') || '');
     } else if (act === 'wird-rename') {
         openWirdRename();
     } else if (act === 'wird-rename-save') {
@@ -825,6 +839,7 @@ function boot() {
         return;
     }
     try { syncReminders(); } catch (e) { }
+    try { if (typeof wirdMigrate === 'function') wirdMigrate(); } catch (e) { }
     try { if (typeof pushWidgets === 'function') pushWidgets(); } catch (e) { }
     try { if (typeof window.__checkWidgetActions === 'function') window.__checkWidgetActions(); } catch (e) { }
     try { if (S.reminders.some(function (r) { return !r.done; })) askNotificationPermission(); } catch (e) { }
