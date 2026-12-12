@@ -11,7 +11,7 @@ bash "$ROOT/tools/make-web.sh"
 
 cd "$ROOT"
 V=$(grep -o 'Life Desk [0-9.]*' docs/boot.js | head -1 | awk '{print $3}')
-git add -A app docs android tools README.md .gitignore
+git add -A app android tools README.md .gitignore
 git commit -q -m "Life Desk $V" || echo "nothing new to commit"
 git push -q "https://x-access-token:${TOKEN}@github.com/$REPO.git" main
 echo "pushed Life Desk $V to $REPO (main)"
