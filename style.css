@@ -651,3 +651,24 @@ b, strong { font-weight: 600; }
 .wird .list .item { text-align: right; }
 .wird .list .item .grow { text-align: right; }
 .wird .list .item b, .wird .list .item .sub { text-align: right; }
+
+
+/* ---------- وِرد: history grid ---------- */
+.wird-hist { margin-top: 26px; }
+.wh-title { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.wh-title span { text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--ink-3); margin-left: 6px; }
+.wh-row { padding: 12px 0 10px; border-top: 1px solid var(--hair); }
+.wh-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.wh-head b { font-size: 14px; color: var(--ink); font-weight: 600; }
+.wh-miss { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.wh-miss i { font-style: normal; color: #A9A29B; }
+.wh-cells { display: flex; gap: 3px; padding-bottom: 2px; }
+.wh-cells::-webkit-scrollbar { display: none; }
+.wh-cell { height: 13px; flex: 1 1 0; min-width: 5px; max-width: 15px; border: 0; padding: 0; border-radius: 3px; background: #EFE9E4; }
+.wh-cell.done { background: #2F6F62; }
+.wh-cell.missed { background: #E9C6BD; }
+.wh-cell.current { background: transparent; border: 1.3px dashed #C6BEB7; }
+.wh-cell.before { background: #F6F2EE; }
+.wh-legend { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+.wh-lg { font-size: 11.5px; color: var(--ink-3); margin-right: 8px; }
+.wh-legend .wh-cell { width: 11px; height: 11px; flex: 0 0 auto; }
