@@ -46,7 +46,7 @@ function openSettings() {
         '<div style="height:8px"></div><button class="btn block" data-act="copy-backup">Copy backup text</button>' +
         '<div style="height:8px"></div><button class="btn block" data-act="open-restore">Restore from backup</button>' +
         '<div class="eyebrow" style="margin:20px 0 8px">About</div>' +
-        '<div class="note-box">Life Desk 1.5.3 (build 28). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
+        '<div class="note-box">Life Desk 1.5.4 (build 29). Everything you type is saved on this device and, when you are signed in, in your own account. It works offline: if the phone cannot reach the server it says so and keeps your changes here until it can.</div>' +
         '</div>';
     sheet.hidden = false;
     setBackHandled(true);
@@ -838,6 +838,20 @@ document.addEventListener('submit', function (ev) {
     else if (ev.target.id === 'settings-form') saveSettings(ev);
 });
 
+/* a home-screen widget can ask for a specific tab, e.g. «وِرد» */
+window.__openSub = function (sub) {
+    try {
+        if (!sub) return false;
+        /* only when the app is usable: the sign-in screen has no tabs to switch to */
+        var host = document.getElementById('view');
+        if (!host || host.querySelector('[data-act="auth-submit"]')) return false;
+        if (typeof groupOfSub !== 'function' || !groupOfSub(sub)) return false;
+        setView(sub);
+        window.scrollTo(0, 0);
+        return true;
+    } catch (e) { return false; }
+};
+
 window.__handleBack = function () {
     var picker = document.getElementById('picker');
     if (picker && !picker.hidden) { closePicker(); return true; }
@@ -906,6 +920,10 @@ function boot() {
         showCrash(e && e.message ? e.message : String(e));
         return;
     }
+    try {
+        var wantSub = (window.Android && Android.takePendingSub) ? Android.takePendingSub() : '';
+        if (wantSub && typeof groupOfSub === 'function' && groupOfSub(wantSub)) setView(wantSub);
+    } catch (e) { }
     try { syncReminders(); } catch (e) { }
     try { if (typeof pushWidgets === 'function') pushWidgets(); } catch (e) { }
     try { if (typeof window.__checkWidgetActions === 'function') window.__checkWidgetActions(); } catch (e) { }
