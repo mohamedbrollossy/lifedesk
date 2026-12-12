@@ -19,6 +19,5 @@
         android:textSize="20sp"
         android:includeFontPadding="false"
         android:maxLines="1"
-            android:fontFamily="@font/w_num"
-            />
+        android:textStyle="bold" />
 </FrameLayout>

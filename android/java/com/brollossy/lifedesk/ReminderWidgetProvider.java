@@ -62,7 +62,7 @@ public class ReminderWidgetProvider extends AppWidgetProvider {
                 : (roomy ? count + " reminders" + (at.length() > 0 ? "\n" + at : "")
                         : count + " due");
         }
-        v.setTextViewText(R.id.rem_text, text);
+        v.setTextViewText(R.id.rem_text, boldFigures(text));
         /* the square stands alone beside another widget, so it carries the mark larger */
         v.setTextViewTextSize(R.id.rem_text, android.util.TypedValue.COMPLEX_UNIT_SP, square ? 20 : 13);
 
@@ -75,6 +75,26 @@ public class ReminderWidgetProvider extends AppWidgetProvider {
 
         v.setOnClickPendingIntent(R.id.rem_root, WidgetUpdater.openApp(c, 231, "reminders"));
         m.updateAppWidget(id, v);
+    }
+
+    /* the figures carry the same weight as the Samsung date and temperature; the prose stays regular */
+    static CharSequence boldFigures(String s) {
+        if (s == null || s.length() == 0) return s;
+        android.text.SpannableString sp = new android.text.SpannableString(s);
+        int i = 0;
+        while (i < s.length()) {
+            if (!isFigure(s.charAt(i))) { i++; continue; }
+            int j = i;
+            while (j < s.length() && isFigure(s.charAt(j))) j++;
+            sp.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                i, j, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            i = j;
+        }
+        return sp;
+    }
+
+    private static boolean isFigure(char c) {
+        return (c >= '0' && c <= '9') || c == '\u00b0' || c == '\u2713';
     }
 
     static int[] ids(Context c) {

@@ -38,7 +38,6 @@
             android:textColor="#DCDEDD"
             android:textSize="13sp"
             android:maxLines="1"
-            android:fontFamily="@font/w_num"
-            />
+            android:textStyle="bold" />
     </LinearLayout>
 </FrameLayout>
