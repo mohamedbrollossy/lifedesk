@@ -65,6 +65,7 @@ public class ReminderWidgetProvider extends AppWidgetProvider {
         v.setTextViewText(R.id.rem_text, text);
         /* the square stands alone beside another widget, so it carries the mark larger */
         v.setTextViewTextSize(R.id.rem_text, android.util.TypedValue.COMPLEX_UNIT_SP, square ? 20 : 13);
+        v.setViewVisibility(R.id.rem_mark, square ? android.view.View.VISIBLE : android.view.View.GONE);
 
         /* the slider thins the glass instead of fading the text */
         int op = WidgetData.opacity(c, id);

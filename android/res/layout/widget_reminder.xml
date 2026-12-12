@@ -11,6 +11,20 @@
     android:paddingTop="4dp"
     android:paddingBottom="4dp">
 
+    <!-- a tiny R in the corner marks the reminders circle; hidden when the pill is wide -->
+    <TextView
+        android:id="@+id/rem_mark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|left"
+        android:layout_marginTop="8dp"
+        android:layout_marginLeft="12dp"
+        android:text="R"
+        android:textColor="#A7B2AC"
+        android:textSize="10sp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:visibility="gone" />
     <TextView
         android:id="@+id/rem_text"
         android:layout_width="match_parent"
