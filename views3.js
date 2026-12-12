@@ -310,7 +310,7 @@ VIEWS.wird = function () {
     WIRD_PERIODS.forEach(function (p) {
         var list = items.filter(function (x) { return (x.period || 'daily') === p.id; });
         if (!list.length) return;
-        html += '<div class="eyebrow" style="margin:18px 0 8px">' + esc(p.label) + ' &middot; ' + list.length + '</div>' +
+        html += '<div class="wird-sec-head"><span class="eyebrow">' + esc(p.label) + ' &middot; ' + wirdNum(list.length) + '</span><i></i></div>' +
             '<div class="list">' + list.map(function (x) {
                 var done = wirdIsDone(x);
                 return '<div class="item wird-row">' +
