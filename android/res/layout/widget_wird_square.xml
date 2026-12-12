@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- «وِرد» as a small square: a drawn italic «و» in superscript beside the mark,
-     A check when everything is ticked, otherwise how many are still missing. -->
+<!-- «وِرد» as a small square: a brush «و» in superscript, sitting with the number or
+     the check as one centred unit. The number stays the biggest thing in the circle. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wird_root"
     android:layout_width="match_parent"
@@ -14,18 +14,20 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:orientation="horizontal"
-        android:gravity="top">
+        android:gravity="top"
+        android:translationX="-2dp"
+        android:translationY="-3.7dp">
 
         <TextView
             android:id="@+id/wird_corner"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="1dp"
-            android:fontFamily="@font/wird_word"
+            android:fontFamily="@font/wird_brush"
+            android:rotation="-6"
             android:text="و"
             android:textColor="#DCDEDD"
-            android:textSize="16sp"
-            android:textStyle="italic"
+            android:textSize="22sp"
             android:includeFontPadding="false"
             android:maxLines="1" />
 
@@ -33,7 +35,7 @@
             android:id="@+id/wird_small_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="7dp"
             android:text="2"
             android:textColor="#DCDEDD"
             android:textSize="20sp"

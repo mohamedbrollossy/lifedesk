@@ -9,8 +9,8 @@ export JAVA_HOME=${JAVA_HOME:-/tmp/jdk}
 export PATH="$JAVA_HOME/bin:$PATH"
 
 OUT=$ROOT/build
-VNAME=1.5.11
-VCODE=36
+VNAME=1.5.12
+VCODE=37
 NAME=lifedesk-$VNAME.apk
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"

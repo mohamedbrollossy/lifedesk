@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- reminders on the home screen: the quiet glass pill, text only and centred.
-     In the 1x1 a small drawn italic R sits in superscript beside the mark, so the
-     pair of circles is never mistaken for each other. -->
+     In the 1x1 a brush R sits in superscript with the mark, as one centred unit,
+     so the pair of circles is never mistaken for each other. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/rem_root"
     android:layout_width="match_parent"
@@ -13,6 +13,7 @@
     android:paddingBottom="4dp">
 
     <LinearLayout
+        android:id="@+id/rem_row"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
@@ -24,10 +25,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="1dp"
-            android:fontFamily="@font/rem_logo"
+            android:fontFamily="@font/rem_brush"
+            android:rotation="-6"
             android:text="R"
-            android:textColor="#C3CBC6"
-            android:textSize="13sp"
+            android:textColor="#DCDEDD"
+            android:textSize="16sp"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:visibility="gone" />
@@ -36,7 +38,7 @@
             android:id="@+id/rem_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="7dp"
             android:gravity="center"
             android:text="All done"
             android:textColor="#DCDEDD"
