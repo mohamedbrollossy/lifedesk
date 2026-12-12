@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- the small tag that carries the «و» inside the 1x1 wird circle -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#E3E7E5" />
-    <corners android:radius="4dp" />
-</shape>

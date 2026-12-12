@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- «وِرد» as a small square: a tiny «و» tag beside the mark.
+<!-- «وِرد» as a small square: a drawn italic «و» in superscript beside the mark,
      A check when everything is ticked, otherwise how many are still missing. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wird_root"
@@ -14,22 +14,18 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="top">
 
         <TextView
             android:id="@+id/wird_corner"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="5dp"
-            android:background="@drawable/w_badge"
+            android:layout_marginEnd="1dp"
             android:fontFamily="@font/wird_word"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:paddingTop="1dp"
-            android:paddingBottom="1dp"
             android:text="و"
-            android:textColor="#10161A"
-            android:textSize="10sp"
+            android:textColor="#DCDEDD"
+            android:textSize="16sp"
+            android:textStyle="italic"
             android:includeFontPadding="false"
             android:maxLines="1" />
 
@@ -37,6 +33,7 @@
             android:id="@+id/wird_small_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
             android:text="2"
             android:textColor="#DCDEDD"
             android:textSize="20sp"
