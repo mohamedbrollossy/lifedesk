@@ -89,6 +89,12 @@ var WIRD_PERIODS = [
     { id: 'yearly', label: 'سنوي', every: 'كل سنة' }
 ];
 
+/* Latin digits are jarring next to the Arabic labels */
+function wirdNum(n) {
+    var d = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+    return String(n).replace(/[0-9]/g, function (c) { return d.charAt(+c); });
+}
+
 function wirdName() { return (S.settings && S.settings.wirdName) || 'وِرد'; }
 
 function wirdPeriodLabel(p) {
@@ -120,11 +126,30 @@ function wirdNowLabel(p) {
 
 function wirdIsDone(x) { return !!(x && x.done && x.done[wirdKey(x.period || 'daily')]); }
 
+/* the calendar date a stored period key points at */
+function wirdKeyDate(k) {
+    var s = String(k || '');
+    var m;
+    if ((m = /^y(\d{4})$/.exec(s))) return new Date(+m[1], 0, 1);
+    if ((m = /^m(\d{4})-(\d{1,2})$/.exec(s))) return new Date(+m[1], +m[2] - 1, 1);
+    if ((m = /^w(\d{4}-\d{2}-\d{2})$/.exec(s))) return new Date(m[1] + 'T12:00:00');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s + 'T12:00:00');
+    return null;
+}
+
 /* when this check started: set on creation, or the earliest tick already recorded */
 function wirdSince(x) {
     if (x && x.since) return x.since;
-    var keys = Object.keys((x && x.done) || {}).filter(function (k) { return k.length === 10; }).sort();
-    return keys.length ? keys[0] : today();
+    var best = '';
+    var done = (x && x.done) || {};
+    Object.keys(done).forEach(function (k) {
+        var d = wirdKeyDate(k);
+        if (!d) return;
+        var s = iso(d);
+        if (!best || s < best) best = s;
+    });
+    if (best) return best;
+    return (x && x.at) ? String(x.at).slice(0, 10) : today();
 }
 
 function wirdMonday(d) {
@@ -201,18 +226,44 @@ function wirdUnitCount(p) {
     return 30;
 }
 
+function wirdCellLabel(p, key) {
+    var d = wirdKeyDate(key);
+    if (!d) return String(key);
+    if (p === 'yearly') return wirdNum(d.getFullYear());
+    if (p === 'monthly') return AR_MONTHS[d.getMonth()] + ' ' + wirdNum(d.getFullYear());
+    if (p === 'weekly') return 'أسبوع ' + wirdNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()];
+    return wirdNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()];
+}
+
+function wirdDateAr(day) {
+    var d = new Date(day + 'T12:00:00');
+    if (isNaN(d.getTime())) return day;
+    return wirdNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()];
+}
+
 function wirdHistoryRow(x) {
     var p = x.period || 'daily';
-    var units = wirdUnits(x, wirdUnitCount(p));
+    var full = wirdUnitCount(p);
+    var units = wirdUnits(x, full);
+    /* no fake empty squares: the strip starts the day the check was added */
+    while (units.length > 1 && units[0].state === 'before') units.shift();
     var missed = units.filter(function (u) { return u.state === 'missed'; }).length;
-    var counted = units.filter(function (u) { return u.state !== 'before'; }).length;
+    var doneN = units.filter(function (u) { return u.state === 'done'; }).length;
+    var running = units.filter(function (u) { return u.state === 'current'; }).length;
+    var counted = missed + doneN + running;
     var cells = units.map(function (u) {
         var word = u.state === 'done' ? 'تم' : (u.state === 'missed' ? 'لم يتم' : (u.state === 'current' ? 'لم ينتهِ بعد' : 'قبل الإضافة'));
+        var lab = wirdCellLabel(p, u.key);
         return '<button class="wh-cell ' + u.state + '" data-act="wird-cell" data-t="' +
-            esc(u.label + ' — ' + word) + '" aria-label="' + esc(u.label + ' ' + word) + '"></button>';
+            esc(lab + ' — ' + word) + '" aria-label="' + esc(lab + ' ' + word) + '"></button>';
     }).join('');
-    var note = !counted ? 'لسه مفيش سجل' : (missed ? missed + ' لم يتم من ' + counted : 'كله تم');
-    var span = p === 'weekly' ? 'آخر ١٢ أسبوع' : (p === 'monthly' ? 'آخر ٦ أشهر' : (p === 'yearly' ? 'آخر ٣ سنوات' : 'آخر ٣٠ يوم'));
+    var note;
+    if (!missed && !doneN) note = 'لسه مفيش سجل';
+    else if (missed) note = wirdNum(missed) + ' لم يتم من ' + wirdNum(counted);
+    else note = running ? wirdNum(doneN) + ' من ' + wirdNum(counted) : 'كله تم';
+    var span;
+    if (units.length < full) span = 'من ' + wirdDateAr(wirdSince(x));
+    else span = p === 'weekly' ? 'آخر ١٢ أسبوع' : (p === 'monthly' ? 'آخر ٦ أشهر' : (p === 'yearly' ? 'آخر ٣ سنوات' : 'آخر ٣٠ يوم'));
     return '<div class="wh-row">' +
         '<div class="wh-head"><b>' + esc(x.name) + '</b>' +
         '<span class="wh-miss"><i>' + span + '</i> &middot; ' + note + '</span></div>' +
