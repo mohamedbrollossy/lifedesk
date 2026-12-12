@@ -344,9 +344,7 @@ b, strong { font-weight: 600; }
 
 /* header */
 #top {
-    background: rgba(247, 244, 240, 0.86);
-    -webkit-backdrop-filter: saturate(1.4) blur(12px);
-    backdrop-filter: saturate(1.4) blur(12px);
+    background: var(--ground);
     border-bottom: 1px solid var(--hair);
 }
 .brand { padding: 14px 18px 6px; gap: 11px; }
@@ -356,10 +354,11 @@ b, strong { font-weight: 600; }
 .tabs { padding: 6px 14px 12px; gap: 4px; }
 .tab { padding: 8px 14px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); border-radius: 999px; }
 .tab[aria-selected="true"] { background: var(--page); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); border-color: transparent; }
-.subtabs { padding: 0 14px 10px; gap: 6px; }
+.subtabs { padding: 0 84px 10px 14px; gap: 6px; }
 .subtab { padding: 6px 13px; font-size: 12.5px; font-weight: 500; border-color: transparent; background: rgba(27, 25, 23, 0.04); color: var(--ink-2); }
 .subtab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); box-shadow: var(--shadow); }
-.subtabs-tools { padding: 0 16px 6px; }
+/* the Order pill sits on the sub-tab row instead of taking a row of its own */
+.subtabs-tools { position: absolute; right: 12px; bottom: 8px; padding: 0; }
 
 /* layout rhythm */
 #app { padding-bottom: calc(44px + env(safe-area-inset-bottom)); }
@@ -662,13 +661,12 @@ b, strong { font-weight: 600; }
 .wh-head b { font-size: 14px; color: var(--ink); font-weight: 600; }
 .wh-miss { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .wh-miss i { font-style: normal; color: #A9A29B; }
-.wh-cells { display: flex; gap: 3px; padding-bottom: 2px; }
-.wh-cells::-webkit-scrollbar { display: none; }
-.wh-cell { height: 13px; flex: 1 1 0; min-width: 5px; max-width: 15px; border: 0; padding: 0; border-radius: 3px; background: #EFE9E4; }
+.wh-cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 26px); gap: 3px; padding-bottom: 2px; }
+.wh-cell { height: 15px; border: 0; padding: 0; border-radius: 3px; background: #EDE6DF; }
 .wh-cell.done { background: #2F6F62; }
-.wh-cell.missed { background: #E9C6BD; }
-.wh-cell.current { background: transparent; border: 1.3px dashed #C6BEB7; }
-.wh-cell.before { background: #F6F2EE; }
+.wh-cell.missed { background: #D9A79B; }
+.wh-cell.current { background: transparent; border: 1.3px dashed #A79E96; }
+.wh-cell.before { background: #E3DAD1; opacity: .85; }
 .wh-legend { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
 .wh-lg { font-size: 11.5px; color: var(--ink-3); margin-right: 8px; }
-.wh-legend .wh-cell { width: 11px; height: 11px; flex: 0 0 auto; }
+.wh-legend .wh-cell { width: 11px; height: 11px; }
