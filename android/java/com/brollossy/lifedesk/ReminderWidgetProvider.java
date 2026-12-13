@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.RemoteViews;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 /* Reminders on the home screen: the same glass pill as the «وِرد» strip,
@@ -18,6 +19,7 @@ public class ReminderWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         for (int id : ids) render(c, m, id);
+        WidgetRefresh.arm(c);
     }
 
     @Override
@@ -45,9 +47,19 @@ public class ReminderWidgetProvider extends AppWidgetProvider {
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_reminder);
         JSONObject d = WidgetData.readJson(c);
+        long now = System.currentTimeMillis();
         int count = d.optInt("remCount", 0);
         String next = d.optString("remNext", "");
         String at = d.optString("remAt", "");
+        /* counted here against the device clock, so a reminder drops off when it is due
+           and yesterday's reminders do not sit on the pill until the app opens */
+        JSONArray due = WidgetLive.dueReminders(d, now);
+        if (due != null) {
+            count = due.length();
+            JSONObject first = due.optJSONObject(0);
+            next = first == null ? "" : first.optString("title", "");
+            at = first == null ? "" : WidgetLive.timeLabel(first.optLong("at", 0L));
+        }
         boolean square = w < 100;
         /* two lines only where the pill is tall and wide enough to hold them without clipping */
         boolean roomy = h >= 60 && w >= 150;

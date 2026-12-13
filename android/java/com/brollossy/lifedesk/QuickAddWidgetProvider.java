@@ -14,6 +14,7 @@ public class QuickAddWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         for (int id : ids) render(c, m, id);
+        WidgetRefresh.arm(c);
     }
 
     @Override

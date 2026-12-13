@@ -98,11 +98,17 @@ function widgetSnapshot() {
         var remAll = (typeof upcomingReminders === 'function') ? upcomingReminders() : [];
         var remNext = remAll.length ? remAll[0] : null;
         var items = (S.wird || []).map(function (x) {
-            return { id: x.id, name: x.name, period: x.period || 'daily', done: wirdIsDone(x) };
+            return {
+                id: x.id, name: x.name, period: x.period || 'daily', done: wirdIsDone(x),
+                /* the raw period keys, so the widget can work out "today" on the phone itself
+                   and a new day shows the new day without the app being opened */
+                doneKeys: Object.keys(x.done || {})
+            };
         });
         var done = items.filter(function (x) { return x.done; }).length;
         return JSON.stringify({
-            v: 1,
+            v: 2,
+            day: t,
             date: d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }),
             habitsDone: habitsDoneOn(t),
             habitsTotal: S.habits.length,
@@ -120,7 +126,15 @@ function widgetSnapshot() {
             wirdName: wirdName(),
             wirdDone: done,
             wirdTotal: items.length,
-            wird: items
+            wird: items,
+            /* raw dates for the parts that change with the day */
+            habitDays: S.habits.map(function (h) { return Object.keys(h.days || {}).slice(-120); }),
+            eventDates: S.events.map(function (e) { return e.date; }).filter(Boolean).slice(-400),
+            remList: S.reminders.filter(function (r) { return !r.done && r.at; })
+                .map(function (r) { return { title: r.title, at: new Date(r.at).getTime() }; })
+                .filter(function (r) { return isFinite(r.at); })
+                .sort(function (a, b) { return a.at - b.at; })
+                .slice(0, 60)
         });
     } catch (e) { return '{}'; }
 }

@@ -122,6 +122,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        /* the widgets keep themselves current from here on, app open or closed */
+        WidgetRefresh.arm(this);
         if (web == null) return;
         web.postDelayed(() -> web.evaluateJavascript(
             "(window.__checkWidgetActions && window.__checkWidgetActions(), true)", null), 600);

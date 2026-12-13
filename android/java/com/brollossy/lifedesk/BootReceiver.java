@@ -12,6 +12,8 @@ public class BootReceiver extends BroadcastReceiver {
         String action = intent.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             ReminderScheduler.restore(ctx);
+            WidgetRefresh.arm(ctx);
+            WidgetUpdater.refreshAll(ctx);
         }
     }
 }

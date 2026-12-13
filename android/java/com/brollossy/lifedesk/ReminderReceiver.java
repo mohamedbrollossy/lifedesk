@@ -46,6 +46,9 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .build();
         nm.notify(id == null ? 1 : id.hashCode(), n);
 
+        /* the pill drops the reminder the moment it fires, without the app opening */
+        WidgetUpdater.refreshAll(ctx);
+
         long next = 0L;
         long now = System.currentTimeMillis();
         if ("daily".equals(repeat)) next = now + 24L * 60L * 60L * 1000L;

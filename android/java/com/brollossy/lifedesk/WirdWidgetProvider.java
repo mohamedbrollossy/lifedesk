@@ -40,6 +40,7 @@ public class WirdWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         for (int id : ids) render(c, m, id);
+        WidgetRefresh.arm(c);
     }
 
     @Override
@@ -109,11 +110,9 @@ public class WirdWidgetProvider extends AppWidgetProvider {
         int h = size[1];
         JSONObject d = WidgetData.readJson(c);
         JSONArray items = d.optJSONArray("wird");
-        int total = items == null ? 0 : items.length();
-        int done = 0;
-        if (items != null) {
-            for (int i = 0; i < total; i++) if (items.optJSONObject(i).optBoolean("done", false)) done++;
-        }
+        long now = System.currentTimeMillis();
+        int total = WidgetLive.wirdTotal(d);
+        int done = WidgetLive.wirdDoneCount(d, now);
 
         /* small enough to sit beside another widget: the count and a thin bar */
         if (w < 200 || h < 100) {
@@ -135,7 +134,7 @@ public class WirdWidgetProvider extends AppWidgetProvider {
                 continue;
             }
             JSONObject it = items.optJSONObject(i);
-            boolean isDone = it.optBoolean("done", false);
+            boolean isDone = WidgetLive.wirdDone(it, now);
             v.setViewVisibility(ROW[i], android.view.View.VISIBLE);
             String itemName = it.optString("name", "");
             v.setTextViewText(NAME[i], itemName);

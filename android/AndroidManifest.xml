@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.brollossy.lifedesk"
-    android:versionCode="42"
-    android:versionName="1.5.17">
+    android:versionCode="43"
+    android:versionName="1.5.18">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -105,6 +105,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/quick_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".WidgetRefresh"
+            android:exported="false" />
 
         <receiver
             android:name=".BootReceiver"
